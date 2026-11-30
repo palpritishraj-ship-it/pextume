@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#090a14">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" id="metaThemeColor" content="#090a14">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,35 +26,43 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            background: #070812;
+        html, body {
+            background-color: #090a14;
             color: #ffffff;
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
-            overflow: hidden;
         }
 
         .mobile-shell {
             width: 100%;
             max-width: 460px;
-            height: 100vh;
+            height: 100%;
+            min-height: 100dvh;
             position: relative;
             overflow: hidden;
             background: #090a14;
         }
 
         .app-screen {
-            position: absolute;
+            position: fixed;
             inset: 0;
             width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
             height: 100%;
+            min-height: 100dvh;
             background-color: #090a14;
-            background-image: radial-gradient(circle at 50% 36%, rgba(var(--glow-rgb), 0.78) 0%, rgba(var(--glow-rgb), 0.28) 52%, #090a14 100%);
+            background-image: radial-gradient(circle at 50% 36%, rgba(var(--glow-rgb), 0.85) 0%, rgba(var(--glow-rgb), 0.35) 58%, #090a14 100%);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 20px 22px 26px;
+            padding: calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
             z-index: 10;
             transition: background-image 0.8s ease;
         }
@@ -643,7 +652,76 @@
             background: radial-gradient(circle, #cbd5e1 20%, #475569 80%);
             border: 1.5px solid #1e293b;
         }
-                .seek-section {
+                /* Opening Splash Screen (Static Logo Box + Animated Music Note Inside) */
+        .app-splash-overlay {
+            position: fixed;
+            inset: 0;
+            background: #090a14;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .app-splash-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-logo-card {
+            width: 154px;
+            height: 154px;
+            border-radius: 34px;
+            background: linear-gradient(135deg, #1e245c, #090a14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            position: relative;
+        }
+
+        .splash-vinyl-ring {
+            width: 108px;
+            height: 108px;
+            border-radius: 50%;
+            background: #0d0e14;
+            border: 3px solid #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .splash-vinyl-ring::before {
+            content: '';
+            position: absolute;
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .splash-note-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #38bdf8;
+            color: #090a14;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: splashNoteBeat 0.85s ease-in-out infinite alternate;
+        }
+
+        @keyframes splashNoteBeat {
+            0%   { transform: scale(0.88) rotate(-6deg); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+            100% { transform: scale(1.12) rotate(6deg); box-shadow: 0 0 18px 6px rgba(56, 189, 248, 0.25); }
+        }
+
+        .seek-section {
             margin-top: 8px;
         }
 
@@ -756,13 +834,19 @@
 
         /* Library Page */
         .library-page {
-            position: absolute;
+            position: fixed;
             inset: 0;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            height: 100%;
+            min-height: 100dvh;
             background: #0b0c1d;
             z-index: 40;
             display: flex;
             flex-direction: column;
-            padding-bottom: 72px;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(72px + env(safe-area-inset-bottom));
             transform: translate3d(-100%, 0, 0);
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
@@ -864,13 +948,15 @@
             bottom: 0;
             left: 0;
             right: 0;
-            height: 70px;
+            height: calc(70px + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
             background: #14162c;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 12px;
+            padding-left: 12px;
+            padding-right: 12px;
             gap: 10px;
             z-index: 45;
             cursor: pointer;
@@ -1012,7 +1098,7 @@
             border-top-left-radius: 22px;
             border-top-right-radius: 22px;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 18px 20px 24px;
+            padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
             max-height: 65vh;
             display: flex;
             flex-direction: column;
@@ -1231,6 +1317,19 @@
     </style>
 </head>
 <body>
+
+<!-- Static Logo Box with Animated Music Note Splash Screen -->
+<div class="app-splash-overlay" id="appSplashScreen">
+    <div class="splash-logo-card">
+        <div class="splash-vinyl-ring">
+            <div class="splash-note-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="mobile-shell">
     <!-- Main Full-Screen Player -->
@@ -1538,7 +1637,6 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Rounded Dark Indigo Background
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
         grad.addColorStop(0, '#1e245c');
         grad.addColorStop(1, '#090a14');
@@ -1551,7 +1649,6 @@
         }
         ctx.fill();
 
-        // Vinyl Disc
         ctx.beginPath();
         ctx.arc(256, 256, 176, 0, Math.PI * 2);
         ctx.fillStyle = '#0d0e14';
@@ -1560,20 +1657,17 @@
         ctx.strokeStyle = '#38bdf8';
         ctx.stroke();
 
-        // Vinyl Groove Ring
         ctx.beginPath();
         ctx.arc(256, 256, 126, 0, Math.PI * 2);
         ctx.lineWidth = 4;
         ctx.strokeStyle = 'rgba(255,255,255,0.16)';
         ctx.stroke();
 
-        // Center Accent Label
         ctx.beginPath();
         ctx.arc(256, 256, 74, 0, Math.PI * 2);
         ctx.fillStyle = '#38bdf8';
         ctx.fill();
 
-        // Music Note Icon inside Center
         ctx.fillStyle = '#090a14';
         ctx.beginPath();
         ctx.arc(236, 278, 22, 0, Math.PI * 2);
@@ -1614,7 +1708,7 @@
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             const swCode = `
-                const CACHE_NAME = 'party-player-offline-v2';
+                const CACHE_NAME = 'party-player-offline-v3';
                 self.addEventListener('install', (e) => {
                     e.waitUntil(
                         caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href.split('#')[0]]))
@@ -1753,10 +1847,20 @@
         });
     }
 
+    function updateSystemBarColor(r, g, b) {
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', `rgb(${r}, ${g}, ${b})`);
+        }
+        document.documentElement.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    }
+
     function applyCoverThemeColor(dataUrl) {
         if (!dataUrl) {
             document.documentElement.style.setProperty('--glow-rgb', '46, 50, 118');
             document.documentElement.style.setProperty('--accent-color', '#38bdf8');
+            updateSystemBarColor(16, 18, 42);
             return;
         }
         const img = new Image();
@@ -1785,6 +1889,7 @@
                 const accB = Math.min(255, Math.round(glowB * 1.35 + 45));
                 document.documentElement.style.setProperty('--glow-rgb', `${glowR}, ${glowG}, ${glowB}`);
                 document.documentElement.style.setProperty('--accent-color', `rgb(${accR}, ${accG}, ${accB})`);
+                updateSystemBarColor(Math.round(glowR * 0.25), Math.round(glowG * 0.25), Math.round(glowB * 0.25));
             } catch (e) {}
         };
         img.src = dataUrl;
@@ -2620,6 +2725,36 @@
             navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
         }
     }
+
+    /* Auto-Pause Sync When Another App Takes Audio Focus */
+    audioPlayer.addEventListener('pause', () => {
+        if (isPlaying) {
+            isPlaying = false;
+            playPauseBtn.innerHTML = playSvg;
+            miniPlayBtn.innerHTML = playSvg;
+            vinylDisc.classList.remove('playing');
+            tonearm.classList.remove('engaged');
+            glassFrame.classList.remove('playing');
+            reelLeft.classList.remove('playing');
+            reelRight.classList.remove('playing');
+
+            partyStage.classList.remove('playing');
+            partyCdDisc.classList.add('ejected');
+            ampStatusText.innerText = "CD EJECTED";
+
+            updateVisualizerAnimation(false);
+            renderLibraryContent();
+            if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+        }
+    });
+
+    /* Dismiss Custom Opening Splash Screen Smoothly */
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const splash = document.getElementById('appSplashScreen');
+            if (splash) splash.classList.add('hide');
+        }, 1250);
+    });
 </script>
 
 </body>
