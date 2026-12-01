@@ -6,6 +6,7 @@
   "start_url": "/player.html",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "portrait",
   "background_color": "#090a14",
   "theme_color": "#090a14",
