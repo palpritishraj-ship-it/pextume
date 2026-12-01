@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-player-offline-v10';
+const CACHE_NAME = 'party-player-offline-v14';
 const ASSETS = [
   '/player.html',
   '/manifest.json',
@@ -25,6 +25,9 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const reqUrl = new URL(e.request.url);
+  if (!ASSETS.includes(reqUrl.pathname)) return;
+
   e.respondWith(
     caches.match(e.request).then((cached) => {
       return cached || fetch(e.request).then((resp) => {

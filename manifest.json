@@ -4,11 +4,11 @@
   "short_name": "Party Player",
   "description": "Offline Vinyl & Party Music Player",
   "start_url": "/player.html",
-  "scope": "/",
+  "scope": "/player.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0d0f24",
-  "theme_color": "#11142d",
+  "theme_color": "#161a3d",
   "icons": [
     {
       "src": "/icon-512.png",

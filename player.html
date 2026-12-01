@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" id="metaThemeColor" content="#11142d">
+    <meta name="theme-color" id="metaThemeColor" content="#161a3d">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,6 +17,7 @@
         :root {
             --glow-rgb: 46, 50, 118;
             --accent-color: #38bdf8;
+            --top-bar-color: #161a3d;
         }
 
         * {
@@ -28,7 +29,7 @@
         }
 
         html, body {
-            background-color: #0d0f24;
+            background-color: var(--top-bar-color);
             color: #ffffff;
             width: 100%;
             height: 100%;
@@ -48,7 +49,7 @@
             margin: 0 auto;
             height: 100%;
             overflow: hidden;
-            background: #0d0f24;
+            background: var(--top-bar-color);
         }
 
         .app-screen {
@@ -56,14 +57,14 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            background-color: #0d0f24;
-            background-image: radial-gradient(circle at 50% 42%, rgba(var(--glow-rgb), 0.85) 0%, rgba(var(--glow-rgb), 0.42) 65%, #0d0f24 100%);
+            background-color: var(--top-bar-color);
+            background-image: linear-gradient(180deg, var(--top-bar-color) 0%, var(--top-bar-color) 24%, rgba(var(--glow-rgb), 0.72) 52%, #0d0f24 100%);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             padding: calc(16px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));
             z-index: 10;
-            transition: background-image 0.8s ease;
+            transition: background-color 0.6s ease, background-image 0.8s ease;
         }
 
         .top-header {
@@ -651,76 +652,7 @@
             background: radial-gradient(circle, #cbd5e1 20%, #475569 80%);
             border: 1.5px solid #1e293b;
         }
-                /* Opening Splash Screen (Static Logo Box + Animated Music Note Inside) */
-        .app-splash-overlay {
-            position: fixed;
-            inset: 0;
-            background: #090a14;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 1;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-
-        .app-splash-overlay.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .splash-logo-card {
-            width: 154px;
-            height: 154px;
-            border-radius: 34px;
-            background: linear-gradient(135deg, #1e245c, #090a14);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-            position: relative;
-        }
-
-        .splash-vinyl-ring {
-            width: 108px;
-            height: 108px;
-            border-radius: 50%;
-            background: #0d0e14;
-            border: 3px solid #38bdf8;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .splash-vinyl-ring::before {
-            content: '';
-            position: absolute;
-            width: 78px;
-            height: 78px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(255, 255, 255, 0.16);
-        }
-
-        .splash-note-badge {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background: #38bdf8;
-            color: #090a14;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: splashNoteBeat 0.85s ease-in-out infinite alternate;
-        }
-
-        @keyframes splashNoteBeat {
-            0%   { transform: scale(0.88) rotate(-6deg); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
-            100% { transform: scale(1.12) rotate(6deg); box-shadow: 0 0 18px 6px rgba(56, 189, 248, 0.25); }
-        }
-
-        .seek-section {
+                .seek-section {
             margin-top: 8px;
         }
 
@@ -1349,19 +1281,6 @@
 </head>
 <body>
 
-<!-- Static Logo Box with Animated Music Note Splash Screen -->
-<div class="app-splash-overlay" id="appSplashScreen">
-    <div class="splash-logo-card">
-        <div class="splash-vinyl-ring">
-            <div class="splash-note-badge">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-                </svg>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="mobile-shell">
     <!-- Main Full-Screen Player -->
     <div class="app-screen" id="fullPlayerScreen">
@@ -1661,10 +1580,10 @@
 
 <audio id="audioPlayer" preload="auto" controlsList="nodownload"></audio>
 <script>
-    /* Register Real Service Worker for Chrome PWA Install & 100% Offline Support */
+    /* Register Service Worker strictly scoped to player.html so other site pages stay untouched */
     (function setupOfflinePWA() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
+            navigator.serviceWorker.register('/sw.js', { scope: '/player.html' }).catch(() => {});
         }
     })();
 
@@ -1780,19 +1699,21 @@
     }
 
     function updateSystemBarColor(r, g, b) {
+        const rgbStr = `rgb(${r}, ${g}, ${b})`;
+        document.documentElement.style.setProperty('--top-bar-color', rgbStr);
         const metaTheme = document.getElementById('metaThemeColor');
         if (metaTheme) {
-            metaTheme.setAttribute('content', `rgb(${r}, ${g}, ${b})`);
+            metaTheme.setAttribute('content', rgbStr);
         }
-        document.documentElement.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-        document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        document.documentElement.style.backgroundColor = rgbStr;
+        document.body.style.backgroundColor = rgbStr;
     }
 
     function applyCoverThemeColor(dataUrl) {
         if (!dataUrl) {
             document.documentElement.style.setProperty('--glow-rgb', '46, 50, 118');
             document.documentElement.style.setProperty('--accent-color', '#38bdf8');
-            updateSystemBarColor(17, 20, 45);
+            updateSystemBarColor(22, 26, 61);
             return;
         }
         const img = new Image();
@@ -1821,7 +1742,11 @@
                 const accB = Math.min(255, Math.round(glowB * 1.35 + 45));
                 document.documentElement.style.setProperty('--glow-rgb', `${glowR}, ${glowG}, ${glowB}`);
                 document.documentElement.style.setProperty('--accent-color', `rgb(${accR}, ${accG}, ${accB})`);
-                updateSystemBarColor(Math.round(glowR * 0.25), Math.round(glowG * 0.25), Math.round(glowB * 0.25));
+
+                const topR = Math.round(glowR * 0.48);
+                const topG = Math.round(glowG * 0.48);
+                const topB = Math.round(glowB * 0.48);
+                updateSystemBarColor(topR, topG, topB);
             } catch (e) {}
         };
         img.src = dataUrl;
@@ -2772,14 +2697,6 @@
             renderLibraryContent();
             if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
         }
-    });
-
-    /* Dismiss Custom Opening Splash Screen Smoothly */
-    window.addEventListener('load', () => {
-        setTimeout(() => {
-            const splash = document.getElementById('appSplashScreen');
-            if (splash) splash.classList.add('hide');
-        }, 1250);
     });
 </script>
 
