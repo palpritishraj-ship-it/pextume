@@ -1,5 +1,9 @@
-const CACHE_NAME = 'party-player-offline-v5';
-const ASSETS = ['/player.html', '/manifest.json'];
+const CACHE_NAME = 'party-player-offline-v6';
+const ASSETS = [
+  '/player.html',
+  '/manifest.json',
+  '/icon-512.png'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -9,7 +13,14 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
