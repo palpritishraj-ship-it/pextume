@@ -2019,7 +2019,7 @@
         else if (addedNames.length > 1) showStatusNotification(`Added: ${addedNames[0]} (+${addedNames.length - 1} more)`);
         fileInput.value = '';
     });
-        function formatTime(seconds) {
+            function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -2196,10 +2196,15 @@
 
         clearTimeout(ytSeekHideTimer);
         ytSeekHideTimer = setTimeout(() => {
-            leftBox.classList.remove('show', 'anim-go');
-            rightBox.classList.remove('show', 'anim-go');
+            leftBox.classList.remove('show');
+            rightBox.classList.remove('show');
             ytSeekAccumulated = 0;
             ytSeekActiveDir = 0;
+
+            setTimeout(() => {
+                if (!leftBox.classList.contains('show')) leftBox.classList.remove('anim-go');
+                if (!rightBox.classList.contains('show')) rightBox.classList.remove('anim-go');
+            }, 220);
         }, 800);
     }
 
