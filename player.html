@@ -737,28 +737,64 @@
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
 
-        /* YouTube-Style Double Tap Seek Overlay */
+              /* YouTube-Style Horizontal Seek Overlay (<< -10s & 10s+ >>) */
         .yt-seek-indicator {
             position: absolute;
-            bottom: 185px;
+            bottom: 218px;
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 8px;
             pointer-events: none;
             z-index: 25;
             opacity: 0;
-            transform: scale(0.85);
-            transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scale(0.9);
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .yt-seek-indicator.left { left: 26px; }
-        .yt-seek-indicator.right { right: 26px; }
+        .yt-seek-indicator.left { left: 24px; }
+        .yt-seek-indicator.right { right: 24px; }
         .yt-seek-indicator.show { opacity: 1; transform: scale(1); }
 
-        .yt-arrows-row { display: flex; align-items: center; gap: 2px; color: #ffffff; }
-        .yt-seek-label { font-size: 0.88rem; font-weight: 700; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
+        .yt-arrows-row {
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .yt-arrows-row svg {
+            margin: 0 -5px;
+        }
+
+        .yt-seek-indicator.right.show .yt-arrows-row {
+            animation: ytSlideRightGap 0.65s ease-out infinite;
+        }
+
+        .yt-seek-indicator.left.show .yt-arrows-row {
+            animation: ytSlideLeftGap 0.65s ease-out infinite;
+        }
+
+        @keyframes ytSlideRightGap {
+            0%   { transform: translateX(0px); opacity: 0.45; }
+            60%  { transform: translateX(10px); opacity: 1; }
+            100% { transform: translateX(14px); opacity: 0.2; }
+        }
+
+        @keyframes ytSlideLeftGap {
+            0%   { transform: translateX(0px); opacity: 0.45; }
+            60%  { transform: translateX(-10px); opacity: 1; }
+            100% { transform: translateX(-14px); opacity: 0.2; }
+        }
+
+        .yt-seek-label {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
 
         /* Library Page */
         .library-page {
@@ -1441,21 +1477,21 @@
             </div>
         </div>
 
-        <!-- YouTube-Style Left & Right Seek Indicators -->
+              <!-- YouTube-Style Left & Right Seek Indicators -->
         <div class="yt-seek-indicator left" id="ytSeekLeft">
             <div class="yt-arrows-row">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
             </div>
             <div class="yt-seek-label" id="ytSeekLeftText">-10s</div>
         </div>
 
         <div class="yt-seek-indicator right" id="ytSeekRight">
+            <div class="yt-seek-label" id="ytSeekRightText">10s+</div>
             <div class="yt-arrows-row">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
             </div>
-            <div class="yt-seek-label" id="ytSeekRightText">+10s</div>
         </div>
                 <!-- Bottom Controls Container -->
         <div>
@@ -2105,9 +2141,9 @@
         if ((deltaSec > 0 && ytSeekAccumulated < 0) || (deltaSec < 0 && ytSeekAccumulated > 0)) ytSeekAccumulated = 0;
         ytSeekAccumulated += deltaSec;
 
-        if (deltaSec > 0) {
+                if (deltaSec > 0) {
             leftBox.classList.remove('show');
-            document.getElementById('ytSeekRightText').innerText = `+${ytSeekAccumulated}s`;
+            document.getElementById('ytSeekRightText').innerText = `${ytSeekAccumulated}s+`;
             rightBox.classList.add('show');
         } else {
             rightBox.classList.remove('show');
