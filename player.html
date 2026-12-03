@@ -16,7 +16,7 @@
     <style>
         :root {
             --glow-rgb: 46, 50, 118;
-            --accent-color: #38bdf8;
+            --accent-color: #ffffff;
             --top-bar-color: #161a3d;
         }
 
@@ -492,10 +492,8 @@
             background: radial-gradient(circle, var(--accent-color) 18%, #1e293b 45%, #090a12 80%);
             border: 3px solid #334155;
             box-shadow: 0 0 12px rgba(var(--glow-rgb), 0.5);
+            transition: transform 0.08s ease-out;
         }
-
-        .party-stage.playing .woofer-cone { animation: bassThump 0.42s ease-in-out infinite alternate; }
-        @keyframes bassThump { 0% { transform: scale(0.93); } 100% { transform: scale(1.1); } }
 
         .floating-note {
             position: absolute;
@@ -784,12 +782,12 @@
 
         @keyframes ytSlideRightFade {
             0%   { transform: translateX(0px); opacity: 1; }
-            100% { transform: translateX(18px); opacity: 0; }
+            100% { transform: translateX(18px); opacity: 1; }
         }
 
         @keyframes ytSlideLeftFade {
             0%   { transform: translateX(0px); opacity: 1; }
-            100% { transform: translateX(-18px); opacity: 0; }
+            100% { transform: translateX(-18px); opacity: 1; }
         }
 
         .yt-seek-label {
@@ -1039,7 +1037,7 @@
 
         @keyframes wavePulse { 0% { height: 4px; } 100% { height: 18px; } }
 
-        /* Floating Vertical 4-Icon Pill Menu (Dynamic Cover Outline + Auto Up/Down) */
+        /* Floating Pill Menus (Vertical in Library & Horizontal on Theme Page) */
         .dot-menu-backdrop {
             position: fixed;
             inset: 0;
@@ -1060,12 +1058,21 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 14px var(--pill-glow, rgba(56, 189, 248, 0.25));
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 14px var(--pill-glow, rgba(255, 255, 255, 0.25));
             z-index: 80;
             opacity: 0;
             transform: scale(0.85);
             pointer-events: none;
             transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+
+        .floating-icon-box.horizontal-pill {
+            width: auto;
+            height: 50px;
+            flex-direction: row;
+            padding: 0 8px;
+            gap: 4px;
+            border-radius: 25px;
         }
 
         .floating-icon-box.open {
@@ -1119,7 +1126,7 @@
             border-top-right-radius: 22px;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
-            max-height: 65vh;
+            max-height: 68vh;
             display: flex;
             flex-direction: column;
             transform: translate3d(0, 100%, 0);
@@ -1140,8 +1147,8 @@
         .drawer-header h3 { font-size: 1rem; font-weight: 600; }
         .playlist-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
-        /* Sleep Mode Box */
-        .sleep-presets-grid {
+        /* Sleep & Speed Presets */
+        .sleep-presets-grid, .speed-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
@@ -1204,6 +1211,25 @@
             cursor: pointer;
             display: none;
         }
+
+        /* Equalizer & Ringtone Cutter CSS */
+        .eq-presets-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+        .eq-preset-chip {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0; padding: 6px 12px; border-radius: 16px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+        }
+        .eq-preset-chip.active { background: var(--accent-color); color: #090a17; border-color: var(--accent-color); font-weight: 700; }
+        .eq-bands-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; text-align: center; padding: 8px 0; }
+        .eq-band-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .eq-v-slider { writing-mode: bt-lr; -webkit-appearance: slider-vertical; width: 24px; height: 110px; accent-color: var(--accent-color); cursor: pointer; }
+        .eq-freq-lbl { font-size: 0.68rem; color: #94a3b8; font-weight: 600; }
+        .eq-val-lbl { font-size: 0.7rem; color: var(--accent-color); font-weight: 700; }
+        .bass-boost-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .trim-box { display: flex; flex-direction: column; gap: 12px; }
+        .trim-range-row { display: flex; flex-direction: column; gap: 4px; }
+        .trim-range-row label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
+        .trim-slider { width: 100%; accent-color: var(--accent-color); }
+        .trim-actions-row { display: flex; gap: 10px; margin-top: 4px; }
 
         .group-card {
             background: rgba(255, 255, 255, 0.05);
@@ -1533,7 +1559,7 @@
                 </button>
             </div>
 
-            <!-- 4 Bottom Buttons: Favorite, Delete, Share, Sleep Mode -->
+            <!-- 4 Bottom Buttons: Favorite, Delete, Share, Horizontal 3-Dot More Menu -->
             <div class="bottom-actions">
                 <button class="icon-btn" id="favBtn" onclick="toggleFavorite()" title="Favorite">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -1547,8 +1573,8 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 </button>
 
-                <button class="icon-btn" id="sleepModeBtn" onclick="openSleepModal()" title="Sleep Mode">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M15 4h3l-3 4h3" stroke-width="1.6"/></svg>
+                <button class="icon-btn" id="mainMoreDotsBtn" onclick="openPlayerMoreMenu(event)" title="More Tools">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
                 </button>
             </div>
         </div>
@@ -1631,7 +1657,7 @@
     </div>
 </div>
 
-<!-- Floating Vertical 4-Icon Pill Menu for 3-Dot Button -->
+<!-- Library Song Vertical 4-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="dotMenuBackdrop" onclick="closeSongActionDrawer()"></div>
 <div class="floating-icon-box" id="floatingIconBox">
     <button class="f-icon-btn" onclick="handleSongAction('addFolder')" title="Add to Folder">
@@ -1645,6 +1671,26 @@
     </button>
     <button class="f-icon-btn danger" onclick="handleSongAction('delete')" title="Delete">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    </button>
+</div>
+
+<!-- Theme Page Horizontal 5-Icon Pill Menu -->
+<div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
+<div class="floating-icon-box horizontal-pill" id="playerMorePillBox">
+    <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+    </button>
+    <button class="f-icon-btn" onclick="handlePlayerMoreAction('speed')" title="Playback Speed">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+    </button>
+    <button class="f-icon-btn" id="sleepModeBtn" onclick="handlePlayerMoreAction('sleep')" title="Sleep Mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M15 4h3l-3 4h3" stroke-width="1.6"/></svg>
+    </button>
+    <button class="f-icon-btn" onclick="handlePlayerMoreAction('eq')" title="5-Band Equalizer & Bass Boost">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    </button>
+    <button class="f-icon-btn" onclick="handlePlayerMoreAction('cutter')" title="Custom Ringtone Cutter">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
     </button>
 </div>
 
@@ -1680,20 +1726,90 @@
             <h3 id="sleepModalTitle">🌙 Sleep Mode Timer</h3>
             <button class="icon-btn" onclick="closeSleepModal()">✕</button>
         </div>
-
         <div class="sleep-presets-grid">
             <button class="sleep-preset-btn" id="sp-15" onclick="selectSleepPreset(15)">15 min</button>
             <button class="sleep-preset-btn" id="sp-30" onclick="selectSleepPreset(30)">30 min</button>
             <button class="sleep-preset-btn" id="sp-45" onclick="selectSleepPreset(45)">45 min</button>
             <button class="sleep-preset-btn" id="sp-60" onclick="selectSleepPreset(60)">60 min</button>
         </div>
-
         <div class="sleep-custom-row">
             <input type="number" class="sleep-input" id="customSleepMinutes" oninput="onCustomSleepInput()" placeholder="Enter minutes (e.g. 10, 15)" min="1" max="600">
             <button class="sleep-set-btn" onclick="confirmSleepTimer()">Set</button>
         </div>
-
         <button class="sleep-off-btn" id="turnOffSleepBtn" onclick="cancelSleepTimer()">Turn Off Sleep Timer</button>
+    </div>
+</div>
+
+<!-- Playback Speed Modal -->
+<div class="drawer-overlay" id="speedModalDrawer" onclick="if(event.target.id==='speedModalDrawer') closeSpeedModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3 id="speedModalTitle">⚡ Playback Speed (1.0x)</h3>
+            <button class="icon-btn" onclick="closeSpeedModal()">✕</button>
+        </div>
+        <div class="speed-grid">
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(0.5)">0.5x</button>
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(0.75)">0.75x</button>
+            <button class="sleep-preset-btn selected" onclick="setPlaybackSpeed(1.0)">1.0x</button>
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(1.25)">1.25x</button>
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(1.5)">1.5x</button>
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(1.75)">1.75x</button>
+            <button class="sleep-preset-btn" onclick="setPlaybackSpeed(2.0)">2.0x</button>
+        </div>
+    </div>
+</div>
+
+<!-- 5-Band Equalizer & Bass Boost Modal -->
+<div class="drawer-overlay" id="eqModalDrawer" onclick="if(event.target.id==='eqModalDrawer') closeEqModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>🎛 5-Band Equalizer & Bass</h3>
+            <button class="icon-btn" onclick="closeEqModal()">✕</button>
+        </div>
+        <div class="eq-presets-row">
+            <button class="eq-preset-chip active" onclick="applyEqPreset('normal', this)">Normal</button>
+            <button class="eq-preset-chip" onclick="applyEqPreset('bass', this)">Bass Boost</button>
+            <button class="eq-preset-chip" onclick="applyEqPreset('pop', this)">Pop</button>
+            <button class="eq-preset-chip" onclick="applyEqPreset('rock', this)">Rock</button>
+            <button class="eq-preset-chip" onclick="applyEqPreset('vocal', this)">Vocal</button>
+        </div>
+        <div class="eq-bands-grid">
+            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal0">0dB</span><input type="range" class="eq-v-slider" id="eqBand0" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(0, this.value)"><span class="eq-freq-lbl">60Hz</span></div>
+            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal1">0dB</span><input type="range" class="eq-v-slider" id="eqBand1" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(1, this.value)"><span class="eq-freq-lbl">230Hz</span></div>
+            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal2">0dB</span><input type="range" class="eq-v-slider" id="eqBand2" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(2, this.value)"><span class="eq-freq-lbl">910Hz</span></div>
+            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal3">0dB</span><input type="range" class="eq-v-slider" id="eqBand3" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(3, this.value)"><span class="eq-freq-lbl">3.6kHz</span></div>
+            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal4">0dB</span><input type="range" class="eq-v-slider" id="eqBand4" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(4, this.value)"><span class="eq-freq-lbl">14kHz</span></div>
+        </div>
+        <div class="bass-boost-row">
+            <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🔊 Extra Bass Boost</span>
+            <input type="range" id="bassBoostSlider" min="0" max="15" step="1" value="0" oninput="setExtraBass(this.value)" style="flex:1; accent-color:var(--accent-color);">
+            <span id="bassBoostVal" style="font-size:0.78rem; font-weight:700; color:var(--accent-color); width:38px; text-align:right;">0dB</span>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Ringtone Cutter Modal -->
+<div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>✂️ Custom Ringtone Cutter</h3>
+            <button class="icon-btn" onclick="closeCutterModal()">✕</button>
+        </div>
+        <div class="trim-box">
+            <div style="font-size:0.8rem; color:#94a3b8;" id="trimSongName">Select a song first</div>
+            <div class="trim-range-row">
+                <label><span>Start Time</span><span id="trimStartLabel">00:00</span></label>
+                <input type="range" class="trim-slider" id="trimStartSlider" min="0" max="100" step="1" value="0" oninput="updateTrimLabels()">
+            </div>
+            <div class="trim-range-row">
+                <label><span>End Time (Max 40s recommended)</span><span id="trimEndLabel">00:30</span></label>
+                <input type="range" class="trim-slider" id="trimEndSlider" min="1" max="100" step="1" value="30" oninput="updateTrimLabels()">
+            </div>
+            <div class="trim-actions-row">
+                <button class="bulk-btn" style="flex:1; padding:11px;" onclick="previewRingtoneClip()">▶ Preview Clip</button>
+                <button class="sleep-set-btn" style="flex:1;" onclick="exportRingtoneWav()">⬇ Save Ringtone</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1792,18 +1908,6 @@
 
     function cycleTheme() { currentTheme = (currentTheme + 1) % themeNames.length; applyVisualTheme(); }
 
-    function updateVisualizerAnimation(active) {
-        clearInterval(visInterval);
-        const bars = document.querySelectorAll('.v-bar');
-        if (!active) { bars.forEach(b => b.style.height = '8px'); return; }
-        visInterval = setInterval(() => {
-            bars.forEach((b, idx) => {
-                const centerFactor = 1 - Math.abs(idx - 9.5) / 12;
-                b.style.height = Math.max(8, Math.round((Math.random() * 44 + 8) * centerFactor)) + 'px';
-            });
-        }, 110);
-    }
-
     function setSongTitle(text) {
         songTitle.classList.remove('scrolling');
         songTitle.innerText = text;
@@ -1823,7 +1927,7 @@
     function applyCoverThemeColor(dataUrl) {
         if (!dataUrl) {
             document.documentElement.style.setProperty('--glow-rgb', '46, 50, 118');
-            document.documentElement.style.setProperty('--accent-color', '#38bdf8');
+            document.documentElement.style.setProperty('--accent-color', '#ffffff');
             updateSystemBarColor(22, 26, 61);
             return;
         }
@@ -2019,7 +2123,7 @@
         else if (addedNames.length > 1) showStatusNotification(`Added: ${addedNames[0]} (+${addedNames.length - 1} more)`);
         fileInput.value = '';
     });
-            function formatTime(seconds) {
+        function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -2089,7 +2193,6 @@
         if (tracks.length === 0) return;
         clearTimeout(trackSwitchTimer);
 
-        // Step 1: Eject CD / Lift Tonearm / Flip Cassette & Glass
         resetAllThemeAnimations();
         const swapTargets = [
             document.getElementById('glassFrame'),
@@ -2100,12 +2203,10 @@
         if (autoPlayAfterSwitch) {
             swapTargets.forEach(el => { if (el) el.classList.add('theme-swapping'); });
 
-            // Step 2: While CD is ejected outside, swap to new song cover & data
             trackSwitchTimer = setTimeout(() => {
                 applyTrackDataToUI(index, resumeTime);
                 swapTargets.forEach(el => { if (el) el.classList.remove('theme-swapping'); });
 
-                // Step 3: Insert new CD / Engage Tonearm & Start Playing
                 setTimeout(() => {
                     playTrack();
                 }, 260);
@@ -2342,11 +2443,11 @@
 
     function deleteCurrentTrack() { deleteTrackByIndex(currentIndex); }
 
-    /* Dynamic Cover Outline Color for Floating 4-Icon Pill Menu */
+    /* Dynamic Cover Outline Color (Defaults to Pure White #ffffff when no cover) */
     function applyCoverOutlineToPill(dataUrl, boxEl) {
         if (!dataUrl) {
-            boxEl.style.removeProperty('--pill-outline');
-            boxEl.style.removeProperty('--pill-glow');
+            boxEl.style.setProperty('--pill-outline', '#ffffff');
+            boxEl.style.setProperty('--pill-glow', 'rgba(255, 255, 255, 0.28)');
             return;
         }
         const img = new Image();
@@ -2375,7 +2476,7 @@
         img.src = dataUrl;
     }
 
-    /* 3-Dot Floating 4-Icon Menu (Auto Up/Down + Song Cover Outline Color) */
+    /* Library 3-Dot Vertical 4-Icon Menu */
     function openSongActionMenu(idx, event) {
         if (event) event.stopPropagation();
         if (idx < 0 || idx >= tracks.length) return;
@@ -2592,7 +2693,7 @@
     let sleepTimerId = null, sleepCountdownInterval = null, sleepEndTime = null, activeSleepMinutes = null, pendingSleepMinutes = null;
 
     function highlightSleepPreset(mins) {
-        document.querySelectorAll('.sleep-preset-btn').forEach(btn => btn.classList.remove('selected'));
+        document.querySelectorAll('#sleepModalDrawer .sleep-preset-btn').forEach(btn => btn.classList.remove('selected'));
         const presetBtn = document.getElementById(`sp-${mins}`);
         if (presetBtn) presetBtn.classList.add('selected');
     }
@@ -2629,10 +2730,12 @@
             const remSecs = Math.max(0, Math.ceil((sleepEndTime - Date.now()) / 1000));
             const m = Math.floor(remSecs / 60), s = remSecs % 60;
             titleEl.innerText = `🌙 Sleep in ${m}:${s < 10 ? '0' + s : s} (${activeSleepMinutes}m)`;
-            offBtn.style.display = 'block'; sleepBtn.classList.add('sleep-active');
+            offBtn.style.display = 'block';
+            if (sleepBtn) sleepBtn.classList.add('sleep-active');
         } else {
             titleEl.innerText = `🌙 Sleep Mode Timer`;
-            offBtn.style.display = 'none'; sleepBtn.classList.remove('sleep-active');
+            offBtn.style.display = 'none';
+            if (sleepBtn) sleepBtn.classList.remove('sleep-active');
         }
     }
 
@@ -2889,8 +2992,7 @@
             if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, audioPlayer.currentTime);
         }
     });
-
-    function updateMediaSession() {
+        function updateMediaSession() {
         if ('mediaSession' in navigator && tracks[currentIndex]) {
             const current = tracks[currentIndex];
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -2917,6 +3019,277 @@
             if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
         }
     });
+
+    /* Swipe Gesture to Open & Close Music Library */
+    (function enableLibrarySwipeGestures() {
+        const playerScreen = document.getElementById('fullPlayerScreen');
+        const libScreen = document.getElementById('libraryPage');
+        let touchStartX = 0, touchStartY = 0, ignoreSwipe = false;
+
+        playerScreen.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            if (e.target.closest('.seek-bar') || e.target.closest('.seek-section')) { ignoreSwipe = true; return; }
+            ignoreSwipe = false;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        playerScreen.addEventListener('touchend', (e) => {
+            if (ignoreSwipe || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) openLibrary('all');
+        }, { passive: true });
+
+        let libStartX = 0, libStartY = 0;
+        libScreen.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            libStartX = e.touches[0].clientX;
+            libStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        libScreen.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - libStartX;
+            const dy = e.changedTouches[0].clientY - libStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) closeLibrary();
+        }, { passive: true });
+    })();
+
+    /* Real-Time Audio Visualizer (AnalyserNode) + 5-Band EQ + Bass Boost */
+    let audioCtx = null, audioSourceNode = null, analyserNode = null, bassFilterNode = null;
+    let eqFilters = [], eqDataArray = null, realTimeVisFrame = null;
+
+    function initWebAudioEngine() {
+        if (audioCtx) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return;
+        }
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+            audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
+
+            const freqs = [60, 230, 910, 3600, 14000];
+            eqFilters = freqs.map((f) => {
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'peaking';
+                filter.frequency.value = f;
+                filter.Q.value = 1.1;
+                filter.gain.value = 0;
+                return filter;
+            });
+
+            bassFilterNode = audioCtx.createBiquadFilter();
+            bassFilterNode.type = 'lowshelf';
+            bassFilterNode.frequency.value = 110;
+            bassFilterNode.gain.value = 0;
+
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 64;
+            eqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+            let prevNode = audioSourceNode;
+            eqFilters.forEach(f => { prevNode.connect(f); prevNode = f; });
+            prevNode.connect(bassFilterNode);
+            bassFilterNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+        } catch (e) {}
+    }
+
+    function updateVisualizerAnimation(active) {
+        cancelAnimationFrame(realTimeVisFrame);
+        const bars = document.querySelectorAll('.v-bar');
+        const woofers = document.querySelectorAll('.woofer-cone');
+
+        if (!active) {
+            bars.forEach(b => b.style.height = '8px');
+            woofers.forEach(w => w.style.transform = '');
+            return;
+        }
+
+        initWebAudioEngine();
+
+        function renderRealTimeBeat() {
+            if (!isPlaying) return;
+            if (analyserNode && eqDataArray) {
+                analyserNode.getByteFrequencyData(eqDataArray);
+                bars.forEach((b, idx) => {
+                    const binIndex = Math.min(eqDataArray.length - 1, Math.floor((idx / bars.length) * (eqDataArray.length * 0.75)));
+                    const val = eqDataArray[binIndex] || 0;
+                    const h = Math.max(8, Math.round((val / 255) * 52));
+                    b.style.height = h + 'px';
+                });
+                const bassAvg = ((eqDataArray[0] || 0) + (eqDataArray[1] || 0) + (eqDataArray[2] || 0)) / 3;
+                const scale = 0.94 + (bassAvg / 255) * 0.22;
+                woofers.forEach(w => w.style.transform = `scale(${scale.toFixed(3)})`);
+            }
+            realTimeVisFrame = requestAnimationFrame(renderRealTimeBeat);
+        }
+        renderRealTimeBeat();
+    }
+
+    /* Theme Page Horizontal 3-Dot Floating 5-Icon Pill Menu */
+    function openPlayerMoreMenu(event) {
+        if (event) event.stopPropagation();
+        const box = document.getElementById('playerMorePillBox');
+        const backdrop = document.getElementById('playerMoreBackdrop');
+        const btnRect = event.currentTarget.getBoundingClientRect();
+
+        const currentCover = (tracks[currentIndex] && tracks[currentIndex].cover) ? tracks[currentIndex].cover : null;
+        applyCoverOutlineToPill(currentCover, box);
+
+        const boxWidth = 236, boxHeight = 50;
+        let leftPos = btnRect.right - boxWidth + 6;
+        if (leftPos < 14) leftPos = 14;
+        if (leftPos + boxWidth > window.innerWidth - 14) leftPos = window.innerWidth - boxWidth - 14;
+        const topPos = Math.max(60, btnRect.top - boxHeight - 10);
+
+        box.style.left = `${leftPos}px`;
+        box.style.top = `${topPos}px`;
+        box.style.transformOrigin = 'bottom right';
+        backdrop.classList.add('open');
+        requestAnimationFrame(() => box.classList.add('open'));
+    }
+
+    function closePlayerMoreMenu() {
+        document.getElementById('playerMorePillBox').classList.remove('open');
+        document.getElementById('playerMoreBackdrop').classList.remove('open');
+    }
+
+    function handlePlayerMoreAction(action) {
+        closePlayerMoreMenu();
+        if (action === 'addFolder') {
+            if (tracks.length === 0) { showStatusNotification("No song selected", true); return; }
+            openChooseFolderForSong(currentIndex);
+        } else if (action === 'speed') openSpeedModal();
+        else if (action === 'sleep') openSleepModal();
+        else if (action === 'eq') openEqModal();
+        else if (action === 'cutter') openCutterModal();
+    }
+
+    /* Playback Speed */
+    function openSpeedModal() { requestAnimationFrame(() => document.getElementById('speedModalDrawer').classList.add('open')); }
+    function closeSpeedModal() { document.getElementById('speedModalDrawer').classList.remove('open'); }
+    function setPlaybackSpeed(rate) {
+        audioPlayer.playbackRate = rate;
+        document.getElementById('speedModalTitle').innerText = `⚡ Playback Speed (${rate}x)`;
+        document.querySelectorAll('#speedModalDrawer .sleep-preset-btn').forEach(btn => {
+            btn.classList.toggle('selected', parseFloat(btn.innerText) === rate);
+        });
+        showStatusNotification(`Speed: ${rate}x`);
+    }
+
+    /* 5-Band Equalizer & Bass Boost */
+    const eqPresetsMap = {
+        normal: [0, 0, 0, 0, 0],
+        bass:   [8, 5, 0, 1, 2],
+        pop:    [-1, 3, 5, 3, -1],
+        rock:   [5, 3, -1, 4, 6],
+        vocal:  [-2, 1, 5, 4, 1]
+    };
+    function openEqModal() { initWebAudioEngine(); requestAnimationFrame(() => document.getElementById('eqModalDrawer').classList.add('open')); }
+    function closeEqModal() { document.getElementById('eqModalDrawer').classList.remove('open'); }
+    function onEqBandChange(bandIdx, val) {
+        initWebAudioEngine();
+        const dbVal = parseFloat(val);
+        if (eqFilters[bandIdx]) eqFilters[bandIdx].gain.value = dbVal;
+        document.getElementById(`eqVal${bandIdx}`).innerText = `${dbVal > 0 ? '+' : ''}${dbVal}dB`;
+    }
+    function applyEqPreset(presetName, btnEl) {
+        initWebAudioEngine();
+        document.querySelectorAll('.eq-preset-chip').forEach(c => c.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        const gains = eqPresetsMap[presetName] || [0, 0, 0, 0, 0];
+        gains.forEach((g, idx) => {
+            const slider = document.getElementById(`eqBand${idx}`);
+            if (slider) slider.value = g;
+            onEqBandChange(idx, g);
+        });
+    }
+    function setExtraBass(val) {
+        initWebAudioEngine();
+        const dbVal = parseFloat(val);
+        if (bassFilterNode) bassFilterNode.gain.value = dbVal;
+        document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
+    }
+
+    /* Custom Ringtone Cutter (WAV Export) */
+    function openCutterModal() {
+        if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) {
+            showStatusNotification("Play a song first to cut ringtone", true);
+            return;
+        }
+        const dur = Math.floor(audioPlayer.duration);
+        const startSlider = document.getElementById('trimStartSlider');
+        const endSlider = document.getElementById('trimEndSlider');
+        startSlider.max = dur - 1; endSlider.max = dur;
+        startSlider.value = 0; endSlider.value = Math.min(30, dur);
+        document.getElementById('trimSongName').innerText = `Song: ${tracks[currentIndex].name}`;
+        updateTrimLabels();
+        requestAnimationFrame(() => document.getElementById('cutterModalDrawer').classList.add('open'));
+    }
+    function closeCutterModal() { document.getElementById('cutterModalDrawer').classList.remove('open'); }
+    function updateTrimLabels() {
+        const s = document.getElementById('trimStartSlider'), e = document.getElementById('trimEndSlider');
+        if (parseInt(s.value) >= parseInt(e.value)) e.value = Math.min(parseInt(e.max), parseInt(s.value) + 1);
+        document.getElementById('trimStartLabel').innerText = formatTime(parseInt(s.value));
+        document.getElementById('trimEndLabel').innerText = formatTime(parseInt(e.value));
+    }
+    function previewRingtoneClip() {
+        const startSec = parseInt(document.getElementById('trimStartSlider').value);
+        const endSec = parseInt(document.getElementById('trimEndSlider').value);
+        audioPlayer.currentTime = startSec; playTrack();
+        clearTimeout(window.clipPreviewTimer);
+        window.clipPreviewTimer = setTimeout(() => pauseTrack(), (endSec - startSec) * 1000);
+    }
+    async function exportRingtoneWav() {
+        if (tracks.length === 0 || !db) return;
+        const startSec = parseInt(document.getElementById('trimStartSlider').value);
+        const endSec = parseInt(document.getElementById('trimEndSlider').value);
+        if (endSec <= startSec) return;
+
+        showStatusNotification("Cutting ringtone...");
+        try {
+            const target = tracks[currentIndex];
+            const record = await new Promise((res) => {
+                db.transaction("songs", "readonly").objectStore("songs").get(target.id).onsuccess = (e) => res(e.target.result);
+            });
+            const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const decoded = await tempCtx.decodeAudioData(record.audioData.slice(0));
+            const sampleRate = decoded.sampleRate;
+            const startSample = Math.floor(startSec * sampleRate);
+            const frameCount = Math.floor((endSec - startSec) * sampleRate);
+            const numCh = decoded.numberOfChannels;
+
+            const wavBuffer = new ArrayBuffer(44 + frameCount * numCh * 2);
+            const view = new DataView(wavBuffer);
+            const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+            writeStr(0, 'RIFF'); view.setUint32(4, 36 + frameCount * numCh * 2, true); writeStr(8, 'WAVE');
+            writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numCh, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * numCh * 2, true);
+            view.setUint16(32, numCh * 2, true); view.setUint16(34, 16, true); writeStr(36, 'data');
+            view.setUint32(40, frameCount * numCh * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < frameCount; i++) {
+                for (let ch = 0; ch < numCh; ch++) {
+                    const sample = Math.max(-1, Math.min(1, decoded.getChannelData(ch)[startSample + i] || 0));
+                    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                    offset += 2;
+                }
+            }
+            const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${target.name}_Ringtone.wav`;
+            a.click();
+            closeCutterModal();
+            showStatusNotification("Ringtone saved to Downloads!");
+        } catch (err) {
+            showStatusNotification("Could not cut this audio format", true);
+        }
+    }
 </script>
 
 </body>
