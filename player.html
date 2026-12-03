@@ -3862,11 +3862,12 @@
         document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
     }
         /* =========================================================================
-       TALL SCROLLABLE & ZOOMABLE WAVEFORM RINGTONE CUTTER
+       COMPACT-HEIGHT, MULTI-ZOOM & 60FPS SMOOTH PLAYHEAD WAVEFORM CUTTER
        ========================================================================= */
-    let wfPeaks = [], wfDecodedBuffer = null, wfStartRatio = 0.05, wfEndRatio = 0.35, wfDragging = null;
+    let wfDecodedBuffer = null, wfStartRatio = 0.05, wfEndRatio = 0.35, wfDragging = null;
     let isCutterPreviewMode = false;
-    let wfZoomLevel = 2.6;
+    let wfZoomLevel = 1.6;
+    let cutterSmoothRafId = null;
 
     async function openCutterModal() {
         if (tracks.length === 0 || !db) { showStatusNotification("Select a song first", true); return; }
@@ -3876,7 +3877,7 @@
         document.getElementById('trimSongName').innerText = target.name;
         document.getElementById('wfSpecsText').innerText = "Loading audio waveform...";
         isCutterPreviewMode = false;
-        wfZoomLevel = 2.6;
+        wfZoomLevel = 1.6;
         syncCutterPlayButton(false);
 
         const overlay = document.getElementById('cutterModalDrawer');
@@ -3888,20 +3889,8 @@
             });
             const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
             wfDecodedBuffer = await tempCtx.decodeAudioData(record.audioData.slice(0));
-            const raw = wfDecodedBuffer.getChannelData(0);
-            const samplesCount = 380;
-            const blockSize = Math.floor(raw.length / samplesCount);
-            wfPeaks = [];
-            for (let i = 0; i < samplesCount; i++) {
-                let maxVal = 0;
-                for (let j = 0; j < blockSize; j += 12) {
-                    const v = Math.abs(raw[i * blockSize + j] || 0);
-                    if (v > maxVal) maxVal = v;
-                }
-                wfPeaks.push(maxVal);
-            }
             const dur = wfDecodedBuffer.duration;
-            wfStartRatio = 0.04;
+            wfStartRatio = 0.05;
             wfEndRatio = Math.min(0.95, Math.max(0.12, 30 / Math.max(dur, 1)));
             setTimeout(() => {
                 const vp = document.getElementById('wfScrollViewport');
@@ -3921,15 +3910,17 @@
     function syncCutterPlayButton(playingState) {
         const btn = document.getElementById('cutterPlayPauseBtn');
         if (btn) btn.innerHTML = playingState ? pauseSvg : playSvg;
+        if (playingState && isCutterPreviewMode) startCutterSmoothLoop();
+        else cancelAnimationFrame(cutterSmoothRafId);
     }
 
     function zoomCutterWaveform(factor) {
         if (!wfDecodedBuffer) return;
         const vp = document.getElementById('wfScrollViewport');
-        const prevScrollRatio = vp ? (vp.scrollLeft / Math.max(1, vp.scrollWidth)) : 0;
-        wfZoomLevel = Math.max(1.0, Math.min(8.0, wfZoomLevel * factor));
+        const centerRatio = vp ? ((vp.scrollLeft + vp.clientWidth / 2) / Math.max(1, vp.scrollWidth)) : 0;
+        wfZoomLevel = Math.max(1.0, Math.min(18.0, wfZoomLevel * factor));
         updateWaveformHandlesUI();
-        if (vp) vp.scrollLeft = prevScrollRatio * vp.scrollWidth;
+        if (vp) vp.scrollLeft = Math.max(0, (centerRatio * vp.scrollWidth) - (vp.clientWidth / 2));
     }
 
     function toggleCutterPlayPause() {
@@ -3960,41 +3951,65 @@
 
     function stopCutterClip() {
         isCutterPreviewMode = false;
+        cancelAnimationFrame(cutterSmoothRafId);
         if (isPlaying) pauseTrack();
         syncCutterPlayButton(false);
         const ph = document.getElementById('wfPlayhead');
         if (ph) ph.style.display = 'none';
     }
 
-    function updateCutterLivePlayhead() {
-        const drawer = document.getElementById('cutterModalDrawer');
-        if (!drawer || !drawer.classList.contains('open') || !wfDecodedBuffer) return;
-        const dur = wfDecodedBuffer.duration;
-        const sSec = wfStartRatio * dur;
-        const eSec = wfEndRatio * dur;
-        const ph = document.getElementById('wfPlayhead');
+    /* 60FPS Smooth Playhead Animation Loop */
+    function startCutterSmoothLoop() {
+        cancelAnimationFrame(cutterSmoothRafId);
+        function tickPlayhead() {
+            const drawer = document.getElementById('cutterModalDrawer');
+            if (!drawer || !drawer.classList.contains('open') || !wfDecodedBuffer || !isPlaying || !isCutterPreviewMode) {
+                return;
+            }
+            const dur = wfDecodedBuffer.duration;
+            const sSec = wfStartRatio * dur;
+            const eSec = wfEndRatio * dur;
+            const ph = document.getElementById('wfPlayhead');
 
-        if (isPlaying && isCutterPreviewMode) {
             if (audioPlayer.currentTime >= eSec) {
                 pauseTrack();
                 audioPlayer.currentTime = sSec;
                 isCutterPreviewMode = false;
                 syncCutterPlayButton(false);
-                ph.style.display = 'none';
+                if (ph) ph.style.display = 'none';
                 return;
             }
-            const pct = Math.min(100, Math.max(0, (audioPlayer.currentTime / dur) * 100));
-            ph.style.display = 'block';
-            ph.style.left = `${pct}%`;
+
+            const ratio = Math.min(1, Math.max(0, audioPlayer.currentTime / dur));
+            if (ph) {
+                ph.style.display = 'block';
+                ph.style.left = `${ratio * 100}%`;
+            }
+
+            const vp = document.getElementById('wfScrollViewport');
+            const inner = document.getElementById('wfInnerTrack');
+            if (vp && inner && inner.scrollWidth > vp.clientWidth) {
+                const phX = ratio * inner.scrollWidth;
+                if (phX > vp.scrollLeft + vp.clientWidth - 28) {
+                    vp.scrollLeft = phX - vp.clientWidth * 0.35;
+                }
+            }
+
+            cutterSmoothRafId = requestAnimationFrame(tickPlayhead);
         }
+        cutterSmoothRafId = requestAnimationFrame(tickPlayhead);
+    }
+
+    function updateCutterLivePlayhead() {
+        // Handled smoothly at 60FPS by startCutterSmoothLoop()
     }
 
     function nudgeCutterTime(which, deltaSec) {
         if (!wfDecodedBuffer) return;
         const dur = wfDecodedBuffer.duration;
         const stepRatio = deltaSec / Math.max(dur, 1);
-        if (which === 'start') wfStartRatio = Math.max(0.0, Math.min(wfEndRatio - 0.015, wfStartRatio + stepRatio));
-        else wfEndRatio = Math.min(1.0, Math.max(wfStartRatio + 0.015, wfEndRatio + stepRatio));
+        if (which === 'start') wfStartRatio = Math.max(0.0, Math.min(wfEndRatio - 0.01, wfStartRatio + stepRatio));
+        else wfEndRatio = Math.min(1.0, Math.max(wfStartRatio + 0.01, wfEndRatio + stepRatio));
         updateWaveformHandlesUI();
     }
 
@@ -4019,37 +4034,51 @@
         ctx.fillRect(0, 0, totalW, h);
 
         const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#34d399';
-
         const dur = wfDecodedBuffer.duration;
-        const gridCount = Math.max(6, Math.floor(totalW / 48));
+
+        // Dynamic Time Grid Lines (15s when zoomed out, 1s when zoomed in)
+        const pxPerSec = totalW / Math.max(dur, 1);
+        const niceSteps = [1, 2, 5, 10, 15, 30, 60];
+        let stepSec = 15;
+        for (let s of niceSteps) {
+            if (s * pxPerSec >= 44) { stepSec = s; break; }
+        }
+
         ctx.font = '600 10px sans-serif';
         ctx.textAlign = 'center';
-        for (let i = 0; i <= gridCount; i++) {
-            const x = (i / gridCount) * totalW;
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.24)';
+        for (let t = stepSec; t < dur; t += stepSec) {
+            const x = (t / dur) * totalW;
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, h); ctx.stroke();
 
-            if (i > 0 && i < gridCount) {
-                const sec = Math.floor((i / gridCount) * dur);
-                const m = Math.floor(sec / 60), s = sec % 60;
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 15);
-            }
+            const m = Math.floor(t / 60), s = Math.floor(t % 60);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 15);
         }
 
+        // Compact Waveform Height (Centered vertically, never hits top or bottom)
+        const raw = wfDecodedBuffer.getChannelData(0);
         const midY = 22 + (h - 22) / 2;
-        const maxAmp = (h - 34) / 2;
-        const stepPx = totalW / wfPeaks.length;
+        const maxWaveHeight = (h - 22) * 0.24;
+        const barStep = 2;
+        const numBars = Math.floor(totalW / barStep);
+        const samplesPerBar = Math.max(1, Math.floor(raw.length / numBars));
 
-        wfPeaks.forEach((peak, idx) => {
-            const ratio = idx / wfPeaks.length;
+        for (let i = 0; i < numBars; i++) {
+            const ratio = i / numBars;
+            const startIdx = Math.floor(ratio * raw.length);
+            let peak = 0;
+            const stride = Math.max(1, Math.floor(samplesPerBar / 24));
+            for (let j = 0; j < samplesPerBar; j += stride) {
+                const v = Math.abs(raw[startIdx + j] || 0);
+                if (v > peak) peak = v;
+            }
             const inSelection = ratio >= wfStartRatio && ratio <= wfEndRatio;
             ctx.fillStyle = inSelection ? activeColor : '#e2e8f0';
-            const barH = Math.max(2, peak * maxAmp * 1.45);
-            const barWidth = Math.max(1.5, stepPx * 0.68);
-            ctx.fillRect(idx * stepPx, midY - barH, barWidth, barH * 2);
-        });
+            const halfH = Math.max(1.5, Math.min(maxWaveHeight, peak * maxWaveHeight * 1.35));
+            ctx.fillRect(i * barStep, midY - halfH, 1.4, halfH * 2);
+        }
     }
 
     function updateWaveformHandlesUI() {
@@ -4091,8 +4120,8 @@
             const rect = innerTrack.getBoundingClientRect();
             let ratio = (e.clientX - rect.left) / rect.width;
             ratio = Math.max(0.0, Math.min(1.0, ratio));
-            if (wfDragging === 'start') wfStartRatio = Math.min(ratio, wfEndRatio - 0.015);
-            else wfEndRatio = Math.max(ratio, wfStartRatio + 0.015);
+            if (wfDragging === 'start') wfStartRatio = Math.min(ratio, wfEndRatio - 0.01);
+            else wfEndRatio = Math.max(ratio, wfStartRatio + 0.01);
             updateWaveformHandlesUI();
         });
 
