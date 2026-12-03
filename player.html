@@ -492,8 +492,10 @@
             background: radial-gradient(circle, var(--accent-color) 18%, #1e293b 45%, #090a12 80%);
             border: 3px solid #334155;
             box-shadow: 0 0 12px rgba(var(--glow-rgb), 0.5);
-            transition: transform 0.08s ease-out;
         }
+
+        .party-stage.playing .woofer-cone { animation: bassThump 0.42s ease-in-out infinite alternate; }
+        @keyframes bassThump { 0% { transform: scale(0.93); } 100% { transform: scale(1.1); } }
 
         .floating-note {
             position: absolute;
@@ -825,6 +827,7 @@
         .library-page.open { transform: translate3d(0, 0, 0); pointer-events: auto; }
 
         .lib-header {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -849,6 +852,12 @@
 
         .lib-header h2 { font-size: 1.05rem; font-weight: 700; }
 
+        .lib-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .add-songs-pill {
             background: var(--accent-color);
             color: #090a17;
@@ -858,6 +867,64 @@
             font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        .lib-search-trigger {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Expandable Search Pill (Dynamic Cover Color Outline & Glow) */
+        .lib-search-pill-overlay {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%) scaleX(0);
+            transform-origin: right center;
+            width: calc(100% - 178px);
+            min-width: 215px;
+            height: 38px;
+            background: #141736;
+            border: 1.8px solid var(--accent-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px 0 12px;
+            gap: 6px;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75), 0 0 12px rgba(var(--glow-rgb), 0.55);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .lib-search-pill-overlay.open {
+            transform: translateY(-50%) scaleX(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lib-search-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .lib-search-input::placeholder {
+            color: #94a3b8;
         }
                 /* Long-Press Multi-Select Toolbar */
         .bulk-action-bar {
@@ -936,6 +1003,63 @@
         }
 
         .tab-btn.active { background: var(--accent-color); color: #090a17; font-weight: 700; }
+
+        /* Sort by Button & Radio Option Sheet */
+        .sort-bar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 2px 6px;
+        }
+
+        .sort-by-trigger-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            padding: 6px 13px;
+            border-radius: 18px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sort-option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.94rem;
+            color: #e2e8f0;
+            transition: background 0.15s;
+        }
+
+        .sort-option-row:active { background: rgba(255, 255, 255, 0.08); }
+
+        .sort-radio-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sort-option-row.selected .sort-radio-circle { border-color: var(--accent-color); }
+
+        .sort-option-row.selected .sort-radio-circle::after {
+            content: '';
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--accent-color);
+        }
 
         .lib-content {
             flex: 1;
@@ -1037,7 +1161,7 @@
 
         @keyframes wavePulse { 0% { height: 4px; } 100% { height: 18px; } }
 
-        /* Floating Pill Menus (Vertical in Library & Horizontal on Theme Page) */
+        /* Vertical Floating Pill Menus */
         .dot-menu-backdrop {
             position: fixed;
             inset: 0;
@@ -1064,15 +1188,6 @@
             transform: scale(0.85);
             pointer-events: none;
             transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
-        }
-
-        .floating-icon-box.horizontal-pill {
-            width: auto;
-            height: 50px;
-            flex-direction: row;
-            padding: 0 8px;
-            gap: 4px;
-            border-radius: 25px;
         }
 
         .floating-icon-box.open {
@@ -1126,7 +1241,7 @@
             border-top-right-radius: 22px;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
-            max-height: 68vh;
+            max-height: 70vh;
             display: flex;
             flex-direction: column;
             transform: translate3d(0, 100%, 0);
@@ -1145,7 +1260,7 @@
         }
 
         .drawer-header h3 { font-size: 1rem; font-weight: 600; }
-        .playlist-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .playlist-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 
         /* Sleep & Speed Presets */
         .sleep-presets-grid, .speed-grid {
@@ -1589,7 +1704,20 @@
                 </div>
                 <h2>Music Library</h2>
             </div>
-            <button class="add-songs-pill" onclick="document.getElementById('fileInput').click()">+ Add Songs</button>
+
+            <div class="lib-header-actions">
+                <button class="add-songs-pill" onclick="document.getElementById('fileInput').click()">+ Add Songs</button>
+                <button class="lib-search-trigger" onclick="openLibrarySearch()" title="Search Songs">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+            </div>
+
+            <!-- Expandable Search Bar (Grows Right-to-Left over + Add Songs with Cover Color Outline) -->
+            <div class="lib-search-pill-overlay" id="libSearchOverlay">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" class="lib-search-input" id="libSearchInput" placeholder="Search song or singer..." oninput="onLibrarySearchInput(this.value)">
+                <button class="icon-btn" onclick="closeLibrarySearch()" style="padding:2px; font-size:0.9rem;" title="Close Search">✕</button>
+            </div>
         </div>
 
         <!-- Long-Press Multi-Select Bulk Delete Toolbar -->
@@ -1674,7 +1802,7 @@
     </button>
 </div>
 
-<!-- Theme Page Horizontal 5-Icon Pill Menu -->
+<!-- Theme Page Vertical 5-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
 <div class="floating-icon-box" id="playerMorePillBox">
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
@@ -1813,11 +1941,57 @@
     </div>
 </div>
 
+<!-- Sort By Popup Sheet (6 Options with Radio Buttons) -->
+<div class="drawer-overlay" id="sortModalDrawer" onclick="if(event.target.id==='sortModalDrawer') closeSortModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>Sort by</h3>
+            <button class="icon-btn" onclick="closeSortModal()">✕</button>
+        </div>
+        <div class="playlist-scroll">
+            <div class="sort-option-row" id="sortOpt-new" onclick="selectSortOption('new')">
+                <span>Newest date first</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+            <div class="sort-option-row" id="sortOpt-old" onclick="selectSortOption('old')">
+                <span>Oldest date first</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+            <div class="sort-option-row" id="sortOpt-largest" onclick="selectSortOption('largest')">
+                <span>Largest first</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+            <div class="sort-option-row" id="sortOpt-smallest" onclick="selectSortOption('smallest')">
+                <span>Smallest first</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+            <div class="sort-option-row" id="sortOpt-az" onclick="selectSortOption('az')">
+                <span>Name A → Z</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+            <div class="sort-option-row" id="sortOpt-za" onclick="selectSortOption('za')">
+                <span>Name Z → A</span>
+                <span class="sort-radio-circle"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
 <audio id="audioPlayer" preload="auto" controlsList="nodownload"></audio>
 <script>
     (function setupOfflinePWA() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js', { scope: '/player.html' }).catch(() => {});
+            navigator.serviceWorker.register('/sw.js', { scope: '/player.html', updateViaCache: 'none' })
+                .then((reg) => { reg.update(); })
+                .catch(() => {});
+
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                }
+            });
         }
     })();
 
@@ -1871,6 +2045,7 @@
     let currentIndex = 0;
     let isPlaying = false;
     let currentLibTab = 'all';
+    let allSongsSortMode = localStorage.getItem('allSongsSortMode_V1') || 'new';
     let db;
     let visInterval = null;
 
@@ -2123,7 +2298,7 @@
         else if (addedNames.length > 1) showStatusNotification(`Added: ${addedNames[0]} (+${addedNames.length - 1} more)`);
         fileInput.value = '';
     });
-        function formatTime(seconds) {
+       function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -2339,7 +2514,6 @@
 
     function prevTrack() {
         if (tracks.length === 0) return;
-        if (audioPlayer.currentTime > 4) { audioPlayer.currentTime = 0; return; }
         const prevIdx = (currentIndex - 1 + tracks.length) % tracks.length;
         loadTrack(prevIdx, 0, true);
     }
@@ -2383,7 +2557,7 @@
             if (err && err.name !== 'AbortError') showStatusNotification("Could not share song", true);
         }
     }
-        function toggleFavorite() {
+         function toggleFavorite() {
         if (tracks.length === 0) return;
         const current = tracks[currentIndex];
         current.fav = !current.fav;
@@ -2573,7 +2747,7 @@
         requestAnimationFrame(() => libraryPage.classList.add('open'));
     }
 
-    function closeLibrary() { exitMultiSelectMode(); libraryPage.classList.remove('open'); }
+    function closeLibrary() { exitMultiSelectMode(); closeLibrarySearch(); libraryPage.classList.remove('open'); }
 
     function getWaveHtml(idx) {
         if (idx !== currentIndex) return '';
@@ -2763,7 +2937,58 @@
         document.getElementById('customSleepMinutes').value = '';
         highlightSleepPreset(null); updateSleepModalUI(); closeSleepModal();
     }
-        function createNewCustomFolder() {
+        let librarySearchQuery = "";
+
+    function openLibrarySearch() {
+        const overlay = document.getElementById('libSearchOverlay');
+        const input = document.getElementById('libSearchInput');
+        overlay.classList.add('open');
+        setTimeout(() => input.focus(), 120);
+    }
+
+    function closeLibrarySearch() {
+        const overlay = document.getElementById('libSearchOverlay');
+        const input = document.getElementById('libSearchInput');
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        if (input) { input.value = ''; input.blur(); }
+        if (librarySearchQuery !== "") {
+            librarySearchQuery = "";
+            renderLibraryContent();
+        }
+    }
+
+    function onLibrarySearchInput(val) {
+        librarySearchQuery = (val || "").trim().toLowerCase();
+        renderLibraryContent();
+    }
+
+    const sortLabelsMap = {
+        new:      "Newest date first",
+        old:      "Oldest date first",
+        largest:  "Largest first",
+        smallest: "Smallest first",
+        az:       "Name A → Z",
+        za:       "Name Z → A"
+    };
+
+    function openSortModal() {
+        document.querySelectorAll('.sort-option-row').forEach(row => row.classList.remove('selected'));
+        const activeRow = document.getElementById(`sortOpt-${allSongsSortMode}`);
+        if (activeRow) activeRow.classList.add('selected');
+        requestAnimationFrame(() => document.getElementById('sortModalDrawer').classList.add('open'));
+    }
+
+    function closeSortModal() { document.getElementById('sortModalDrawer').classList.remove('open'); }
+
+    function selectSortOption(mode) {
+        allSongsSortMode = mode;
+        localStorage.setItem('allSongsSortMode_V1', mode);
+        closeSortModal();
+        renderLibraryContent();
+    }
+
+    function createNewCustomFolder() {
         const folderName = prompt("নতুন ফোল্ডারের নাম লিখুন (Enter folder name):");
         if (!folderName || !folderName.trim()) return;
         customFolders.push({ id: 'cf_' + Date.now(), name: folderName.trim(), songIds: [] });
@@ -2903,10 +3128,28 @@
 
     function renderLibraryContent() {
         const container = document.getElementById('libContent');
+        const indexedTracks = tracks.map((track, idx) => ({ track, originalIndex: idx }));
+
+        if (tracks.length === 0) {
+            container.innerHTML = ''; currentVisibleTrackIds = []; updateBulkActionBarUI();
+            container.innerHTML = '<div class="empty-state">No songs in library. Tap "+ Add Songs" above!</div>';
+            return;
+        }
+
+        // If user is typing in Search Bar, show matching songs immediately from any tab
+        if (librarySearchQuery) {
+            container.innerHTML = '';
+            const matched = indexedTracks.filter(item =>
+                item.track.name.toLowerCase().includes(librarySearchQuery) ||
+                item.track.artist.toLowerCase().includes(librarySearchQuery)
+            );
+            renderSongList(matched, container);
+            return;
+        }
+
         if (currentLibTab === 'folders' && activeCustomFolderId) { openCustomFolderView(activeCustomFolderId); return; }
 
         container.innerHTML = ''; currentVisibleTrackIds = [];
-        const indexedTracks = tracks.map((track, idx) => ({ track, originalIndex: idx }));
 
         if (currentLibTab === 'folders') {
             updateBulkActionBarUI();
@@ -2930,27 +3173,52 @@
                 container.appendChild(card);
             });
 
-            if (tracks.length > 0) {
-                const folderMap = {};
-                indexedTracks.forEach(item => {
-                    const folder = item.track.album || "Local Music";
-                    if (!folderMap[folder]) folderMap[folder] = [];
-                    folderMap[folder].push(item);
-                });
-                Object.keys(folderMap).sort().forEach(folder => {
-                    const card = document.createElement('div');
-                    card.className = 'group-card';
-                    card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">◀ Back to Folders</button>`; renderSongList(folderMap[folder], container); };
-                    card.innerHTML = `<div class="group-left"><div class="group-icon">📁</div><div><div class="group-title">${folder}</div><div class="group-sub">${folderMap[folder].length} Songs</div></div></div><span>▶</span>`;
-                    container.appendChild(card);
-                });
-            }
+            const folderMap = {};
+            indexedTracks.forEach(item => {
+                const folder = item.track.album || "Local Music";
+                if (!folderMap[folder]) folderMap[folder] = [];
+                folderMap[folder].push(item);
+            });
+            Object.keys(folderMap).sort().forEach(folder => {
+                const card = document.createElement('div');
+                card.className = 'group-card';
+                card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">◀ Back to Folders</button>`; renderSongList(folderMap[folder], container); };
+                card.innerHTML = `<div class="group-left"><div class="group-icon">📁</div><div><div class="group-title">${folder}</div><div class="group-sub">${folderMap[folder].length} Songs</div></div></div><span>▶</span>`;
+                container.appendChild(card);
+            });
             return;
         }
 
-        if (tracks.length === 0) { updateBulkActionBarUI(); container.innerHTML = '<div class="empty-state">No songs in library. Tap "+ Add Songs" above!</div>'; return; }
+        if (currentLibTab === 'all') {
+            // Sort by Button Row
+            const sortBar = document.createElement('div');
+            sortBar.className = 'sort-bar-row';
+            const currentSortLabel = sortLabelsMap[allSongsSortMode] || "Newest date first";
+            sortBar.innerHTML = `
+                <button class="sort-by-trigger-btn" onclick="openSortModal()">
+                    <span>Sort by: ${currentSortLabel}</span>
+                    <span style="font-size:0.75rem;">▾</span>
+                </button>
+                <span style="font-size:0.72rem; color:#94a3b8; font-weight:600;">${tracks.length} songs</span>
+            `;
+            container.appendChild(sortBar);
 
-        if (currentLibTab === 'all') renderSongList(indexedTracks, container);
+            const sortedItems = [...indexedTracks];
+            if (allSongsSortMode === 'new') {
+                sortedItems.sort((a, b) => (b.track.id || b.originalIndex) - (a.track.id || a.originalIndex));
+            } else if (allSongsSortMode === 'old') {
+                sortedItems.sort((a, b) => (a.track.id || a.originalIndex) - (b.track.id || b.originalIndex));
+            } else if (allSongsSortMode === 'largest') {
+                sortedItems.sort((a, b) => (b.track.fileSize || 0) - (a.track.fileSize || 0));
+            } else if (allSongsSortMode === 'smallest') {
+                sortedItems.sort((a, b) => (a.track.fileSize || 0) - (b.track.fileSize || 0));
+            } else if (allSongsSortMode === 'az') {
+                sortedItems.sort((a, b) => a.track.name.localeCompare(b.track.name, undefined, { sensitivity: 'base' }));
+            } else if (allSongsSortMode === 'za') {
+                sortedItems.sort((a, b) => b.track.name.localeCompare(a.track.name, undefined, { sensitivity: 'base' }));
+            }
+            renderSongList(sortedItems, container);
+        }
         else if (currentLibTab === 'favorites') renderSongList(indexedTracks.filter(item => item.track.fav), container);
         else if (currentLibTab === 'singers') {
             updateBulkActionBarUI();
@@ -3056,9 +3324,9 @@
         }, { passive: true });
     })();
 
-    /* Real-Time Audio Visualizer (AnalyserNode) + 5-Band EQ + Bass Boost */
-    let audioCtx = null, audioSourceNode = null, analyserNode = null, bassFilterNode = null;
-    let eqFilters = [], eqDataArray = null, realTimeVisFrame = null;
+    /* 5-Band EQ + Bass Boost Engine & Classic Smooth Wave Visualizer */
+    let audioCtx = null, audioSourceNode = null, bassFilterNode = null;
+    let eqFilters = [];
 
     function initWebAudioEngine() {
         if (audioCtx) {
@@ -3085,51 +3353,29 @@
             bassFilterNode.frequency.value = 110;
             bassFilterNode.gain.value = 0;
 
-            analyserNode = audioCtx.createAnalyser();
-            analyserNode.fftSize = 64;
-            eqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
-
             let prevNode = audioSourceNode;
             eqFilters.forEach(f => { prevNode.connect(f); prevNode = f; });
             prevNode.connect(bassFilterNode);
-            bassFilterNode.connect(analyserNode);
-            analyserNode.connect(audioCtx.destination);
+            bassFilterNode.connect(audioCtx.destination);
         } catch (e) {}
     }
 
     function updateVisualizerAnimation(active) {
-        cancelAnimationFrame(realTimeVisFrame);
+        clearInterval(visInterval);
         const bars = document.querySelectorAll('.v-bar');
-        const woofers = document.querySelectorAll('.woofer-cone');
-
         if (!active) {
             bars.forEach(b => b.style.height = '8px');
-            woofers.forEach(w => w.style.transform = '');
             return;
         }
-
-        initWebAudioEngine();
-
-        function renderRealTimeBeat() {
-            if (!isPlaying) return;
-            if (analyserNode && eqDataArray) {
-                analyserNode.getByteFrequencyData(eqDataArray);
-                bars.forEach((b, idx) => {
-                    const binIndex = Math.min(eqDataArray.length - 1, Math.floor((idx / bars.length) * (eqDataArray.length * 0.75)));
-                    const val = eqDataArray[binIndex] || 0;
-                    const h = Math.max(8, Math.round((val / 255) * 52));
-                    b.style.height = h + 'px';
-                });
-                const bassAvg = ((eqDataArray[0] || 0) + (eqDataArray[1] || 0) + (eqDataArray[2] || 0)) / 3;
-                const scale = 0.94 + (bassAvg / 255) * 0.22;
-                woofers.forEach(w => w.style.transform = `scale(${scale.toFixed(3)})`);
-            }
-            realTimeVisFrame = requestAnimationFrame(renderRealTimeBeat);
-        }
-        renderRealTimeBeat();
+        visInterval = setInterval(() => {
+            bars.forEach((b, idx) => {
+                const centerFactor = 1 - Math.abs(idx - 9.5) / 12;
+                b.style.height = Math.max(8, Math.round((Math.random() * 44 + 8) * centerFactor)) + 'px';
+            });
+        }, 110);
     }
 
-      /* Theme Page Vertical 5-Icon Pill Menu */
+    /* Theme Page Vertical 5-Icon Pill Menu */
     function openPlayerMoreMenu(event) {
         if (event) event.stopPropagation();
         const box = document.getElementById('playerMorePillBox');
@@ -3140,7 +3386,7 @@
         applyCoverOutlineToPill(currentCover, box);
 
         const boxWidth = 50;
-        const boxHeight = 232; // 5 icons stacked vertically
+        const boxHeight = 232;
         let leftPos = btnRect.left + (btnRect.width / 2) - (boxWidth / 2);
         if (leftPos + boxWidth > window.innerWidth - 12) leftPos = window.innerWidth - boxWidth - 12;
         const topPos = Math.max(60, btnRect.top - boxHeight - 8);
@@ -3148,7 +3394,6 @@
         box.style.left = `${leftPos}px`;
         box.style.top = `${topPos}px`;
         box.style.transformOrigin = 'bottom center';
-
         backdrop.classList.add('open');
         requestAnimationFrame(() => box.classList.add('open'));
     }
