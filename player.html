@@ -26,6 +26,7 @@
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         html, body {
@@ -280,7 +281,7 @@
             transform: scale(0.84) rotateY(22deg) !important;
             opacity: 0.45 !important;
         }
-               /* 3. SPECTRUM WAVE VISUALIZER */
+                /* 3. SPECTRUM WAVE VISUALIZER */
         .vis-layout {
             flex-direction: column;
             gap: 18px;
@@ -855,12 +856,16 @@
 
         .lib-word-library {
             display: inline-block;
-            transition: opacity 0.22s ease;
+            opacity: 1;
+            transform: translateX(0);
+            transition: opacity 0.22s ease 0.14s, transform 0.24s ease 0.14s;
         }
 
         .lib-header.search-active .lib-word-library {
             opacity: 0;
+            transform: translateX(-8px);
             pointer-events: none;
+            transition: opacity 0.16s ease 0.06s, transform 0.2s ease 0.06s;
         }
 
         .lib-header-actions {
@@ -879,6 +884,14 @@
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
+            opacity: 1;
+            transition: opacity 0.2s ease 0.18s;
+        }
+
+        .lib-header.search-active .add-songs-pill {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.12s ease 0s;
         }
 
         .lib-search-trigger {
@@ -897,12 +910,10 @@
 
         .lib-search-pill-overlay {
             position: absolute;
-            right: 16px;
-            left: 118px;
+            right: 18px;
+            left: 116px;
             top: 50%;
-            transform: translateY(-50%) scaleX(0);
-            transform-origin: right center;
-            height: 38px;
+            height: 36px;
             background: #12142b;
             border: 1.8px solid var(--accent-color);
             border-radius: 20px;
@@ -911,10 +922,12 @@
             padding: 0 10px 0 12px;
             gap: 6px;
             z-index: 25;
+            transform: translateY(-50%) scaleX(0.14);
+            transform-origin: right center;
             opacity: 0;
             pointer-events: none;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 12px rgba(var(--glow-rgb), 0.55);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
         }
 
         .lib-search-pill-overlay.open {
@@ -1197,7 +1210,7 @@
             opacity: 0;
             transform: scale(0.85);
             pointer-events: none;
-            transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+            transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
         }
 
         .floating-icon-box.open {
@@ -1221,7 +1234,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                /* Symmetric Bottom Sheet Drawer (Auto-fits content height up to half/compact screen) */
+                /* Symmetric Bottom Sheet Drawer */
         .drawer-overlay {
             position: fixed;
             inset: 0;
@@ -1233,14 +1246,14 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+            transition: opacity 0.28s ease, visibility 0s linear 0.28s;
         }
 
         .drawer-overlay.open {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transition: opacity 0.35s ease, visibility 0s linear 0s;
+            transition: opacity 0.28s ease, visibility 0s linear 0s;
         }
 
         .playlist-drawer {
@@ -1251,11 +1264,16 @@
             border-top-right-radius: 22px;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
-            max-height: 62vh;
+            max-height: 68vh;
             display: flex;
             flex-direction: column;
             transform: translate3d(0, 100%, 0);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Taller Ringtone Cutter Sheet */
+        #cutterModalDrawer .playlist-drawer {
+            max-height: 84vh;
         }
 
         .drawer-overlay.open .playlist-drawer { transform: translate3d(0, 0, 0); }
@@ -1352,19 +1370,26 @@
         .eq-val-lbl { font-size: 0.7rem; color: var(--accent-color); font-weight: 700; }
         .bass-boost-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
-        /* Half-Sheet Waveform Ringtone Cutter */
-        .wf-editor-wrapper {
+        /* Tall Scrollable & Zoomable Waveform Ringtone Cutter */
+        .wf-scroll-viewport {
             position: relative;
             width: 100%;
-            height: 155px;
+            height: 215px;
             background: #141517;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            overflow: hidden;
-            touch-action: none;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
             user-select: none;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             flex-shrink: 0;
+        }
+
+        .wf-inner-track {
+            position: relative;
+            height: 100%;
+            min-width: 100%;
         }
 
         .wf-canvas {
@@ -1375,19 +1400,19 @@
 
         .wf-dim-mask {
             position: absolute;
-            top: 20px;
+            top: 22px;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.62);
             pointer-events: none;
         }
 
         .wf-playhead {
             position: absolute;
-            top: 20px;
+            top: 22px;
             bottom: 0;
             width: 2px;
-            background: #38bdf8;
-            box-shadow: 0 0 8px #38bdf8;
+            background: #ffffff;
+            box-shadow: 0 0 8px #ffffff;
             pointer-events: none;
             display: none;
             z-index: 8;
@@ -1395,11 +1420,12 @@
 
         .wf-handle {
             position: absolute;
-            top: 20px;
+            top: 22px;
             bottom: 0;
-            width: 34px;
+            width: 38px;
             transform: translateX(-50%);
             cursor: ew-resize;
+            touch-action: none;
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -1415,9 +1441,9 @@
         }
 
         .wf-pin-top {
-            margin-top: 2px;
-            width: 24px;
-            height: 24px;
+            margin-top: 3px;
+            width: 26px;
+            height: 26px;
             background: #ffffff;
             border-radius: 50% 50% 50% 0;
             transform: rotate(-45deg);
@@ -1430,17 +1456,17 @@
 
         .wf-pin-top::after {
             content: '';
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             background: #ef4444;
         }
 
         .wf-pin-bottom {
             margin-top: auto;
-            margin-bottom: 3px;
-            width: 24px;
-            height: 24px;
+            margin-bottom: 4px;
+            width: 26px;
+            height: 26px;
             background: #ffffff;
             border-radius: 50% 50% 50% 0;
             transform: rotate(135deg);
@@ -1453,8 +1479,8 @@
 
         .wf-pin-bottom::after {
             content: '';
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             background: #64748b;
         }
@@ -1466,25 +1492,25 @@
         }
 
         .wf-song-title {
-            font-size: 0.84rem;
+            font-size: 0.86rem;
             font-weight: 700;
-            color: #fb923c;
+            color: var(--accent-color);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .wf-audio-specs {
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             color: #cbd5e1;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         .wf-time-boxes {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             flex-shrink: 0;
         }
 
@@ -1492,20 +1518,20 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 10px;
-            padding: 6px 10px;
+            padding: 7px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
         }
 
-        .wf-nudge-btns { display: flex; gap: 5px; }
+        .wf-nudge-btns { display: flex; gap: 6px; }
         .wf-nudge-btn {
             background: rgba(255, 255, 255, 0.14);
             border: none;
             color: #ffffff;
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             border-radius: 7px;
             font-weight: 800;
             cursor: pointer;
@@ -1517,6 +1543,59 @@
             justify-content: space-between;
             gap: 10px;
             flex-shrink: 0;
+        }
+
+        /* Rounded-Square Play/Pause Ring Button for Ringtone Cutter */
+        .cutter-play-ring {
+            width: 64px;
+            height: 56px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cutter-play-sq-btn {
+            width: 52px;
+            height: 44px;
+            border-radius: 14px;
+            background: #ffffff;
+            color: #0f1021;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .wf-zoom-pair {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .wf-zoom-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .wf-zoom-btn:active {
+            background: var(--accent-color);
+            color: #090a17;
         }
 
         /* Compact Bottom-Sheet Tag Editor Form */
@@ -1698,7 +1777,7 @@
             text-overflow: ellipsis;
             opacity: 0;
             pointer-events: none;
-            transition: transform 0.3s ease, opacity 0.3s ease;
+            transition: transform 0.25s ease, opacity 0.25s ease;
         }
 
         .status-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; }
@@ -2165,7 +2244,7 @@
     </div>
 </div>
 
-<!-- HALF-SHEET RINGTONE CUTTER DRAWER (Pauses Main Theme Song When Open) -->
+<!-- TALL RINGTONE CUTTER DRAWER -->
 <div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2176,22 +2255,24 @@
             </div>
         </div>
 
-        <div class="wf-editor-wrapper" id="wfEditorBox">
-            <canvas class="wf-canvas" id="wfCanvas"></canvas>
-            <div class="wf-dim-mask" id="wfLeftMask" style="left:0; width:0%;"></div>
-            <div class="wf-dim-mask" id="wfRightMask" style="right:0; width:0%;"></div>
-            <div class="wf-playhead" id="wfPlayhead"></div>
+        <div class="wf-scroll-viewport" id="wfScrollViewport">
+            <div class="wf-inner-track" id="wfInnerTrack">
+                <canvas class="wf-canvas" id="wfCanvas"></canvas>
+                <div class="wf-dim-mask" id="wfLeftMask" style="left:0; width:0%;"></div>
+                <div class="wf-dim-mask" id="wfRightMask" style="right:0; width:0%;"></div>
+                <div class="wf-playhead" id="wfPlayhead"></div>
 
-            <!-- Start Red Drop Handle -->
-            <div class="wf-handle" id="wfStartHandle" style="left:10%;">
-                <div class="wf-pin-top"></div>
-                <div class="wf-handle-line"></div>
-            </div>
+                <!-- Start Red Drop Handle -->
+                <div class="wf-handle" id="wfStartHandle" style="left:10%;">
+                    <div class="wf-pin-top"></div>
+                    <div class="wf-handle-line"></div>
+                </div>
 
-            <!-- End White Drop Handle -->
-            <div class="wf-handle" id="wfEndHandle" style="left:85%;">
-                <div class="wf-handle-line"></div>
-                <div class="wf-pin-bottom"></div>
+                <!-- End White Drop Handle -->
+                <div class="wf-handle" id="wfEndHandle" style="left:85%;">
+                    <div class="wf-handle-line"></div>
+                    <div class="wf-pin-bottom"></div>
+                </div>
             </div>
         </div>
 
@@ -2217,15 +2298,31 @@
             </div>
         </div>
 
+        <!-- Bottom Controls: Replay | Rounded-Square Play/Pause | Zoom + & - -->
         <div class="wf-bottom-controls">
-            <button class="bulk-btn" style="flex:1; padding:10px;" onclick="restartCutterClip()">↺ Replay</button>
-            <button class="sleep-set-btn" id="cutterPlayPauseBtn" style="flex:1.2; padding:10px;" onclick="toggleCutterPlayPause()">▶ Play Clip</button>
-            <button class="bulk-btn" style="flex:1; padding:10px;" onclick="stopCutterClip()">⏹ Stop</button>
+            <div style="flex:1; display:flex;">
+                <button class="bulk-btn" style="padding:10px 16px;" onclick="restartCutterClip()">↺ Replay</button>
+            </div>
+
+            <div class="cutter-play-ring">
+                <button class="cutter-play-sq-btn" id="cutterPlayPauseBtn" onclick="toggleCutterPlayPause()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            </div>
+
+            <div class="wf-zoom-pair">
+                <button class="wf-zoom-btn" onclick="zoomCutterWaveform(1.35)" title="Zoom In">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </button>
+                <button class="wf-zoom-btn" onclick="zoomCutterWaveform(0.74)" title="Zoom Out">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- HALF-SHEET SONG TAG EDITOR DRAWER (Auto-fits Content Height & Pauses Main Player) -->
+<!-- COMPACT SONG TAG EDITOR DRAWER -->
 <div class="drawer-overlay" id="tagEditorDrawer" onclick="if(event.target.id==='tagEditorDrawer') closeTagEditor()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2249,27 +2346,27 @@
             </div>
 
             <div class="tag-field-group">
-                <label>Song Title (গানের নাম)</label>
+                <label>Song Title</label>
                 <input type="text" class="tag-input-box" id="tagTitleInput" placeholder="Enter song title">
             </div>
 
             <div class="tag-field-group">
-                <label>Artist / Singer Name (সিঙ্গারের নাম)</label>
+                <label>Artist / Singer Name</label>
                 <input type="text" class="tag-input-box" id="tagArtistInput" placeholder="Enter singer name">
             </div>
 
             <div class="tag-field-group">
-                <label>Album / Folder Name (অ্যালবামের নাম)</label>
+                <label>Album / Folder Name</label>
                 <input type="text" class="tag-input-box" id="tagAlbumInput" placeholder="Enter album name">
             </div>
 
             <div class="tag-two-col">
                 <div class="tag-field-group">
-                    <label>Year (সাল)</label>
+                    <label>Year</label>
                     <input type="text" class="tag-input-box" id="tagYearInput" placeholder="e.g. 2026" maxlength="4">
                 </div>
                 <div class="tag-field-group">
-                    <label>Genre (ধরন)</label>
+                    <label>Genre</label>
                     <input type="text" class="tag-input-box" id="tagGenreInput" placeholder="e.g. Romantic">
                 </div>
             </div>
@@ -3037,7 +3134,7 @@
     function closeChooseFolderOutside(e) { if (e.target.id === 'chooseFolderDrawer') closeChooseFolderDrawer(); }
 
     function createFolderAndAddSong() {
-        const name = prompt("নতুন ফোল্ডারের নাম লিখুন (Enter folder name):");
+        const name = prompt("Enter new folder name:");
         if (!name || !name.trim()) return;
         const newFolder = { id: 'cf_' + Date.now(), name: name.trim(), songIds: [] };
         if (actionTargetTrackIndex >= 0 && tracks[actionTargetTrackIndex]) {
@@ -3200,7 +3297,7 @@
 
     function closeSleepModal() {
         document.getElementById('sleepModalDrawer').classList.remove('open');
-        setTimeout(() => { const input = document.getElementById('customSleepMinutes'); if (input) input.blur(); }, 400);
+        setTimeout(() => { const input = document.getElementById('customSleepMinutes'); if (input) input.blur(); }, 300);
     }
     function closeSleepOutside(e) { if (e.target.id === 'sleepModalDrawer') closeSleepModal(); }
 
@@ -3222,7 +3319,7 @@
     function confirmSleepTimer() {
         const inputVal = parseFloat(document.getElementById('customSleepMinutes').value);
         const mins = (!isNaN(inputVal) && inputVal > 0) ? inputVal : pendingSleepMinutes;
-        if (!mins || mins <= 0) { alert("দয়া করে আগে সময় সিলেক্ট করুন বা মিনিট লিখুন।"); return; }
+        if (!mins || mins <= 0) { showStatusNotification("Please select or enter minutes first", true); return; }
 
         clearTimeout(sleepTimerId); clearInterval(sleepCountdownInterval);
         activeSleepMinutes = mins; sleepEndTime = Date.now() + mins * 60 * 1000;
@@ -3251,7 +3348,7 @@
         const input = document.getElementById('libSearchInput');
         headerBar.classList.add('search-active');
         overlay.classList.add('open');
-        setTimeout(() => input.focus(), 140);
+        setTimeout(() => input.focus(), 100);
     }
 
     function closeLibrarySearch() {
@@ -3298,7 +3395,7 @@
     }
 
     function createNewCustomFolder() {
-        const folderName = prompt("নতুন ফোল্ডারের নাম লিখুন (Enter folder name):");
+        const folderName = prompt("Enter new folder name:");
         if (!folderName || !folderName.trim()) return;
         customFolders.push({ id: 'cf_' + Date.now(), name: folderName.trim(), songIds: [] });
         saveCustomFolders(); renderLibraryContent();
@@ -3366,7 +3463,7 @@
 
         if (folderItems.length === 0) {
             currentVisibleTrackIds = []; updateBulkActionBarUI();
-            container.innerHTML += `<div class="empty-state">"${folder.name}" ফোল্ডারটি এখন ফাঁকা। ওপরে "+ Add Songs to Folder" চেপে গান যোগ করুন।</div>`;
+            container.innerHTML += `<div class="empty-state">"${folder.name}" folder is empty. Tap "+ Add Songs to Folder" above.</div>`;
         } else {
             renderSongList(folderItems, container);
         }
@@ -3391,7 +3488,7 @@
                 if (navigator.vibrate) navigator.vibrate(35);
                 if (!isMultiSelectMode) enterMultiSelectWithTrack(trackId);
                 else toggleTrackSelection(trackId);
-            }, 520);
+            }, 480);
         };
         const cancelPress = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
 
@@ -3590,6 +3687,32 @@
         }
     });
 
+    /* Keep Theme Animations Running Smoothly After Returning From File Picker */
+    function ensureThemeAnimationsActive() {
+        if (!audioPlayer.paused && tracks.length > 0) {
+            isPlaying = true;
+            playPauseBtn.innerHTML = pauseSvg;
+            miniPlayBtn.innerHTML = pauseSvg;
+            vinylDisc.classList.add('playing');
+            tonearm.classList.add('engaged');
+            glassFrame.classList.add('playing');
+            reelLeft.classList.add('playing');
+            reelRight.classList.add('playing');
+            partyStage.classList.add('playing');
+            partyCdDisc.classList.remove('ejected');
+            ampStatusText.innerText = "CD PLAYING";
+            updateVisualizerAnimation(true);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) requestAnimationFrame(ensureThemeAnimationsActive);
+    });
+
+    window.addEventListener('focus', () => {
+        requestAnimationFrame(ensureThemeAnimationsActive);
+    });
+
     /* Swipe Gesture to Open & Close Music Library */
     (function enableLibrarySwipeGestures() {
         const playerScreen = document.getElementById('fullPlayerScreen');
@@ -3739,10 +3862,11 @@
         document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
     }
         /* =========================================================================
-       HALF-SHEET VISUAL WAVEFORM RINGTONE CUTTER (Pauses Main Theme Song)
+       TALL SCROLLABLE & ZOOMABLE WAVEFORM RINGTONE CUTTER
        ========================================================================= */
-    let wfPeaks = [], wfDecodedBuffer = null, wfStartRatio = 0.08, wfEndRatio = 0.75, wfDragging = null;
+    let wfPeaks = [], wfDecodedBuffer = null, wfStartRatio = 0.05, wfEndRatio = 0.35, wfDragging = null;
     let isCutterPreviewMode = false;
+    let wfZoomLevel = 2.6;
 
     async function openCutterModal() {
         if (tracks.length === 0 || !db) { showStatusNotification("Select a song first", true); return; }
@@ -3752,6 +3876,7 @@
         document.getElementById('trimSongName').innerText = target.name;
         document.getElementById('wfSpecsText').innerText = "Loading audio waveform...";
         isCutterPreviewMode = false;
+        wfZoomLevel = 2.6;
         syncCutterPlayButton(false);
 
         const overlay = document.getElementById('cutterModalDrawer');
@@ -3764,21 +3889,25 @@
             const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
             wfDecodedBuffer = await tempCtx.decodeAudioData(record.audioData.slice(0));
             const raw = wfDecodedBuffer.getChannelData(0);
-            const samplesCount = 140;
+            const samplesCount = 380;
             const blockSize = Math.floor(raw.length / samplesCount);
             wfPeaks = [];
             for (let i = 0; i < samplesCount; i++) {
                 let maxVal = 0;
-                for (let j = 0; j < blockSize; j += 8) {
+                for (let j = 0; j < blockSize; j += 12) {
                     const v = Math.abs(raw[i * blockSize + j] || 0);
                     if (v > maxVal) maxVal = v;
                 }
                 wfPeaks.push(maxVal);
             }
             const dur = wfDecodedBuffer.duration;
-            wfStartRatio = 0.05;
-            wfEndRatio = Math.min(0.95, Math.max(0.18, 30 / Math.max(dur, 1)));
-            setTimeout(() => updateWaveformHandlesUI(), 80);
+            wfStartRatio = 0.04;
+            wfEndRatio = Math.min(0.95, Math.max(0.12, 30 / Math.max(dur, 1)));
+            setTimeout(() => {
+                const vp = document.getElementById('wfScrollViewport');
+                if (vp) vp.scrollLeft = 0;
+                updateWaveformHandlesUI();
+            }, 60);
         } catch (e) {
             document.getElementById('wfSpecsText').innerText = "Unable to decode audio waveform";
         }
@@ -3791,7 +3920,16 @@
 
     function syncCutterPlayButton(playingState) {
         const btn = document.getElementById('cutterPlayPauseBtn');
-        if (btn) btn.innerText = playingState ? "⏸ Pause" : "▶ Play Clip";
+        if (btn) btn.innerHTML = playingState ? pauseSvg : playSvg;
+    }
+
+    function zoomCutterWaveform(factor) {
+        if (!wfDecodedBuffer) return;
+        const vp = document.getElementById('wfScrollViewport');
+        const prevScrollRatio = vp ? (vp.scrollLeft / Math.max(1, vp.scrollWidth)) : 0;
+        wfZoomLevel = Math.max(1.0, Math.min(8.0, wfZoomLevel * factor));
+        updateWaveformHandlesUI();
+        if (vp) vp.scrollLeft = prevScrollRatio * vp.scrollWidth;
     }
 
     function toggleCutterPlayPause() {
@@ -3855,54 +3993,62 @@
         if (!wfDecodedBuffer) return;
         const dur = wfDecodedBuffer.duration;
         const stepRatio = deltaSec / Math.max(dur, 1);
-        if (which === 'start') wfStartRatio = Math.max(0.0, Math.min(wfEndRatio - 0.02, wfStartRatio + stepRatio));
-        else wfEndRatio = Math.min(1.0, Math.max(wfStartRatio + 0.02, wfEndRatio + stepRatio));
+        if (which === 'start') wfStartRatio = Math.max(0.0, Math.min(wfEndRatio - 0.015, wfStartRatio + stepRatio));
+        else wfEndRatio = Math.min(1.0, Math.max(wfStartRatio + 0.015, wfEndRatio + stepRatio));
         updateWaveformHandlesUI();
     }
 
     function drawWaveformCanvas() {
         const canvas = document.getElementById('wfCanvas');
-        const box = document.getElementById('wfEditorBox');
-        if (!canvas || !box || !wfDecodedBuffer) return;
+        const viewport = document.getElementById('wfScrollViewport');
+        const innerTrack = document.getElementById('wfInnerTrack');
+        if (!canvas || !viewport || !innerTrack || !wfDecodedBuffer) return;
+
+        const baseW = viewport.clientWidth || 340;
+        const totalW = Math.round(baseW * wfZoomLevel);
+        const h = viewport.clientHeight || 215;
+        innerTrack.style.width = `${totalW}px`;
+
         const dpr = window.devicePixelRatio || 1;
-        const w = box.clientWidth || 360;
-        const h = box.clientHeight || 155;
-        canvas.width = w * dpr;
+        canvas.width = totalW * dpr;
         canvas.height = h * dpr;
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
 
         ctx.fillStyle = '#141517';
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillRect(0, 0, totalW, h);
+
+        const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#34d399';
 
         const dur = wfDecodedBuffer.duration;
-        const gridCols = 11;
+        const gridCount = Math.max(6, Math.floor(totalW / 48));
         ctx.font = '600 10px sans-serif';
         ctx.textAlign = 'center';
-        for (let i = 0; i <= gridCols; i++) {
-            const x = (i / gridCols) * w;
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        for (let i = 0; i <= gridCount; i++) {
+            const x = (i / gridCount) * totalW;
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.24)';
             ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, h); ctx.stroke();
 
-            if (i > 0 && i < gridCols) {
-                const sec = Math.floor((i / gridCols) * dur);
+            if (i > 0 && i < gridCount) {
+                const sec = Math.floor((i / gridCount) * dur);
                 const m = Math.floor(sec / 60), s = sec % 60;
                 ctx.fillStyle = '#e2e8f0';
-                ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 14);
+                ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 15);
             }
         }
 
-        const midY = 20 + (h - 20) / 2;
-        const maxAmp = (h - 30) / 2;
-        const barW = w / wfPeaks.length;
+        const midY = 22 + (h - 22) / 2;
+        const maxAmp = (h - 34) / 2;
+        const stepPx = totalW / wfPeaks.length;
 
         wfPeaks.forEach((peak, idx) => {
             const ratio = idx / wfPeaks.length;
             const inSelection = ratio >= wfStartRatio && ratio <= wfEndRatio;
-            ctx.fillStyle = inSelection ? '#34d399' : '#e2e8f0';
+            ctx.fillStyle = inSelection ? activeColor : '#e2e8f0';
             const barH = Math.max(2, peak * maxAmp * 1.45);
-            ctx.fillRect(idx * barW, midY - barH, Math.max(1.5, barW - 0.8), barH * 2);
+            const barWidth = Math.max(1.5, stepPx * 0.68);
+            ctx.fillRect(idx * stepPx, midY - barH, barWidth, barH * 2);
         });
     }
 
@@ -3931,26 +4077,48 @@
         }
     }
 
-    (function bindWaveformTouchDrag() {
-        const box = document.getElementById('wfEditorBox');
+    (function bindWaveformTouchAndTap() {
+        const innerTrack = document.getElementById('wfInnerTrack');
         const startH = document.getElementById('wfStartHandle');
         const endH = document.getElementById('wfEndHandle');
-        if (!box) return;
+        if (!innerTrack) return;
 
         startH.addEventListener('pointerdown', (e) => { e.stopPropagation(); wfDragging = 'start'; startH.setPointerCapture(e.pointerId); });
         endH.addEventListener('pointerdown', (e) => { e.stopPropagation(); wfDragging = 'end'; endH.setPointerCapture(e.pointerId); });
 
-        box.addEventListener('pointermove', (e) => {
+        window.addEventListener('pointermove', (e) => {
             if (!wfDragging) return;
-            const rect = box.getBoundingClientRect();
+            const rect = innerTrack.getBoundingClientRect();
             let ratio = (e.clientX - rect.left) / rect.width;
             ratio = Math.max(0.0, Math.min(1.0, ratio));
-            if (wfDragging === 'start') wfStartRatio = Math.min(ratio, wfEndRatio - 0.02);
-            else wfEndRatio = Math.max(ratio, wfStartRatio + 0.02);
+            if (wfDragging === 'start') wfStartRatio = Math.min(ratio, wfEndRatio - 0.015);
+            else wfEndRatio = Math.max(ratio, wfStartRatio + 0.015);
             updateWaveformHandlesUI();
         });
 
         window.addEventListener('pointerup', () => { wfDragging = null; });
+
+        let tapStartX = 0;
+        innerTrack.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.wf-handle')) return;
+            tapStartX = e.clientX;
+        });
+
+        innerTrack.addEventListener('pointerup', (e) => {
+            if (wfDragging || e.target.closest('.wf-handle') || !wfDecodedBuffer) return;
+            if (Math.abs(e.clientX - tapStartX) < 10) {
+                const rect = innerTrack.getBoundingClientRect();
+                const ratio = Math.max(0.0, Math.min(1.0, (e.clientX - rect.left) / rect.width));
+                const dur = wfDecodedBuffer.duration;
+                if (ratio < wfStartRatio) wfStartRatio = ratio;
+                if (ratio > wfEndRatio) wfEndRatio = Math.min(1.0, ratio + (15 / Math.max(dur, 1)));
+                updateWaveformHandlesUI();
+                audioPlayer.currentTime = ratio * dur;
+                isCutterPreviewMode = true;
+                playTrack();
+                syncCutterPlayButton(true);
+            }
+        });
     })();
 
     async function exportRingtoneWav() {
@@ -3998,7 +4166,7 @@
     }
 
     /* =========================================================================
-       COMPACT HALF-SHEET SONG TAG EDITOR (Auto-fits Content Height)
+       COMPACT HALF-SHEET SONG TAG EDITOR
        ========================================================================= */
     let editingTagTrackIndex = -1;
     let tempTagCoverDataUrl = null;
@@ -4026,7 +4194,7 @@
 
     function closeTagEditor() {
         document.getElementById('tagEditorDrawer').classList.remove('open');
-        setTimeout(() => { if (document.activeElement) document.activeElement.blur(); }, 350);
+        setTimeout(() => { if (document.activeElement) document.activeElement.blur(); }, 300);
     }
 
     function updateTagCoverPreviewUI(dataUrl) {
