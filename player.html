@@ -143,7 +143,7 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        #fileInput {
+        #fileInput, #tagCoverInput {
             display: none;
         }
                 .center-stage {
@@ -280,7 +280,7 @@
             transform: scale(0.84) rotateY(22deg) !important;
             opacity: 0.45 !important;
         }
-                /* 3. SPECTRUM WAVE VISUALIZER */
+               /* 3. SPECTRUM WAVE VISUALIZER */
         .vis-layout {
             flex-direction: column;
             gap: 18px;
@@ -746,7 +746,7 @@
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
 
-        /* YouTube-Style Horizontal Seek Overlay (<< -10s & 10s+ >>) */
+        /* YouTube-Style Horizontal Seek Overlay */
         .yt-seek-indicator {
             position: absolute;
             bottom: 218px;
@@ -762,8 +762,8 @@
             transition: opacity 0.18s ease, transform 0.18s ease;
         }
 
-        .yt-seek-indicator.left { left: 24px; }
-        .yt-seek-indicator.right { right: 24px; }
+        .yt-seek-indicator.left { left: 52px; }
+        .yt-seek-indicator.right { right: 52px; }
         .yt-seek-indicator.show { opacity: 1; transform: scale(1); }
 
         .yt-arrows-row {
@@ -848,9 +848,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
-        .lib-header h2 { font-size: 1.05rem; font-weight: 700; }
+        .lib-header h2 { font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
+
+        .lib-word-library {
+            display: inline-block;
+            transition: opacity 0.22s ease;
+        }
+
+        .lib-header.search-active .lib-word-library {
+            opacity: 0;
+            pointer-events: none;
+        }
 
         .lib-header-actions {
             display: flex;
@@ -867,6 +878,7 @@
             font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .lib-search-trigger {
@@ -883,28 +895,26 @@
             flex-shrink: 0;
         }
 
-        /* Expandable Search Pill (Dynamic Cover Color Outline & Glow) */
         .lib-search-pill-overlay {
             position: absolute;
             right: 16px;
+            left: 118px;
             top: 50%;
             transform: translateY(-50%) scaleX(0);
             transform-origin: right center;
-            width: calc(100% - 178px);
-            min-width: 215px;
             height: 38px;
-            background: #141736;
+            background: #12142b;
             border: 1.8px solid var(--accent-color);
             border-radius: 20px;
             display: flex;
             align-items: center;
             padding: 0 10px 0 12px;
             gap: 6px;
-            z-index: 20;
+            z-index: 25;
             opacity: 0;
             pointer-events: none;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75), 0 0 12px rgba(var(--glow-rgb), 0.55);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 12px rgba(var(--glow-rgb), 0.55);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
         .lib-search-pill-overlay.open {
@@ -1211,7 +1221,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                /* Symmetric Bottom Sheet Drawer */
+                /* Symmetric Bottom Sheet Drawer (Auto-fits content height up to half/compact screen) */
         .drawer-overlay {
             position: fixed;
             inset: 0;
@@ -1240,8 +1250,8 @@
             border-top-left-radius: 22px;
             border-top-right-radius: 22px;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
-            max-height: 70vh;
+            padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+            max-height: 62vh;
             display: flex;
             flex-direction: column;
             transform: translate3d(0, 100%, 0);
@@ -1254,12 +1264,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 12px;
+            padding-bottom: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
         }
 
-        .drawer-header h3 { font-size: 1rem; font-weight: 600; }
+        .drawer-header h3 { font-size: 0.98rem; font-weight: 600; }
         .playlist-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 
         /* Sleep & Speed Presets */
@@ -1327,7 +1338,7 @@
             display: none;
         }
 
-        /* Equalizer & Ringtone Cutter CSS */
+        /* Equalizer CSS */
         .eq-presets-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
         .eq-preset-chip {
             background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1340,11 +1351,224 @@
         .eq-freq-lbl { font-size: 0.68rem; color: #94a3b8; font-weight: 600; }
         .eq-val-lbl { font-size: 0.7rem; color: var(--accent-color); font-weight: 700; }
         .bass-boost-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-        .trim-box { display: flex; flex-direction: column; gap: 12px; }
-        .trim-range-row { display: flex; flex-direction: column; gap: 4px; }
-        .trim-range-row label { display: flex; justify-content: space-between; font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
-        .trim-slider { width: 100%; accent-color: var(--accent-color); }
-        .trim-actions-row { display: flex; gap: 10px; margin-top: 4px; }
+
+        /* Half-Sheet Waveform Ringtone Cutter */
+        .wf-editor-wrapper {
+            position: relative;
+            width: 100%;
+            height: 155px;
+            background: #141517;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .wf-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .wf-dim-mask {
+            position: absolute;
+            top: 20px;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+        }
+
+        .wf-playhead {
+            position: absolute;
+            top: 20px;
+            bottom: 0;
+            width: 2px;
+            background: #38bdf8;
+            box-shadow: 0 0 8px #38bdf8;
+            pointer-events: none;
+            display: none;
+            z-index: 8;
+        }
+
+        .wf-handle {
+            position: absolute;
+            top: 20px;
+            bottom: 0;
+            width: 34px;
+            transform: translateX(-50%);
+            cursor: ew-resize;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wf-handle-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1.5px;
+            border-left: 1.5px dashed #f59e0b;
+        }
+
+        .wf-pin-top {
+            margin-top: 2px;
+            width: 24px;
+            height: 24px;
+            background: #ffffff;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            z-index: 2;
+        }
+
+        .wf-pin-top::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
+        .wf-pin-bottom {
+            margin-top: auto;
+            margin-bottom: 3px;
+            width: 24px;
+            height: 24px;
+            background: #ffffff;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(135deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            z-index: 2;
+        }
+
+        .wf-pin-bottom::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .wf-meta-info {
+            text-align: center;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .wf-song-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #fb923c;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .wf-audio-specs {
+            font-size: 0.72rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        .wf-time-boxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .wf-time-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+        }
+
+        .wf-nudge-btns { display: flex; gap: 5px; }
+        .wf-nudge-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: none;
+            color: #ffffff;
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .wf-bottom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Compact Bottom-Sheet Tag Editor Form */
+        .tag-scroll-body {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-bottom: 4px;
+        }
+
+        .tag-top-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tag-cover-preview {
+            width: 74px;
+            height: 74px;
+            border-radius: 14px;
+            background: #171a38;
+            border: 1.5px solid var(--accent-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tag-cover-preview img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .tag-cover-btns { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .tag-field-group { display: flex; flex-direction: column; gap: 4px; }
+        .tag-field-group label { font-size: 0.72rem; font-weight: 700; color: #94a3b8; padding-left: 2px; }
+
+        .tag-input-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .tag-input-box:focus { border-color: var(--accent-color); }
+        .tag-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
         .group-card {
             background: rgba(255, 255, 255, 0.05);
@@ -1502,6 +1726,7 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <input type="file" id="fileInput" accept="audio/*" multiple>
+            <input type="file" id="tagCoverInput" accept="image/*">
         </div>
 
         <!-- Center Stage with 5 Themes -->
@@ -1697,12 +1922,12 @@
 
     <!-- Music Library Page -->
     <div class="library-page" id="libraryPage">
-        <div class="lib-header">
+        <div class="lib-header" id="libHeaderBar">
             <div class="lib-brand">
                 <div class="music-logo-badge">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
                 </div>
-                <h2>Music Library</h2>
+                <h2>Music <span class="lib-word-library">Library</span></h2>
             </div>
 
             <div class="lib-header-actions">
@@ -1712,7 +1937,7 @@
                 </button>
             </div>
 
-            <!-- Expandable Search Bar (Grows Right-to-Left over + Add Songs with Cover Color Outline) -->
+            <!-- Expandable Search Bar -->
             <div class="lib-search-pill-overlay" id="libSearchOverlay">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" class="lib-search-input" id="libSearchInput" placeholder="Search song or singer..." oninput="onLibrarySearchInput(this.value)">
@@ -1785,11 +2010,14 @@
     </div>
 </div>
 
-<!-- Library Song Vertical 4-Icon Pill Menu -->
+<!-- Library Song Vertical 5-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="dotMenuBackdrop" onclick="closeSongActionDrawer()"></div>
 <div class="floating-icon-box" id="floatingIconBox">
     <button class="f-icon-btn" onclick="handleSongAction('addFolder')" title="Add to Folder">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+    </button>
+    <button class="f-icon-btn" onclick="handleSongAction('tag')" title="Edit Song Tags">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
     </button>
     <button class="f-icon-btn" onclick="handleSongAction('sleep')" title="Sleep Mode">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M15 4h3l-3 4h3" stroke-width="1.6"/></svg>
@@ -1802,11 +2030,14 @@
     </button>
 </div>
 
-<!-- Theme Page Vertical 5-Icon Pill Menu -->
+<!-- Theme Page Vertical 6-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
 <div class="floating-icon-box" id="playerMorePillBox">
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+    </button>
+    <button class="f-icon-btn" onclick="handlePlayerMoreAction('tag')" title="Edit Song Tags">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
     </button>
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('speed')" title="Playback Speed">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
@@ -1822,7 +2053,7 @@
     </button>
 </div>
 
-<!-- Folder Chooser for "+ Add folder" -->
+<!-- Folder Chooser -->
 <div class="drawer-overlay" id="chooseFolderDrawer" onclick="closeChooseFolderOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -1916,32 +2147,7 @@
     </div>
 </div>
 
-<!-- Custom Ringtone Cutter Modal -->
-<div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
-    <div class="playlist-drawer">
-        <div class="drawer-header">
-            <h3>✂️ Custom Ringtone Cutter</h3>
-            <button class="icon-btn" onclick="closeCutterModal()">✕</button>
-        </div>
-        <div class="trim-box">
-            <div style="font-size:0.8rem; color:#94a3b8;" id="trimSongName">Select a song first</div>
-            <div class="trim-range-row">
-                <label><span>Start Time</span><span id="trimStartLabel">00:00</span></label>
-                <input type="range" class="trim-slider" id="trimStartSlider" min="0" max="100" step="1" value="0" oninput="updateTrimLabels()">
-            </div>
-            <div class="trim-range-row">
-                <label><span>End Time (Max 40s recommended)</span><span id="trimEndLabel">00:30</span></label>
-                <input type="range" class="trim-slider" id="trimEndSlider" min="1" max="100" step="1" value="30" oninput="updateTrimLabels()">
-            </div>
-            <div class="trim-actions-row">
-                <button class="bulk-btn" style="flex:1; padding:11px;" onclick="previewRingtoneClip()">▶ Preview Clip</button>
-                <button class="sleep-set-btn" style="flex:1;" onclick="exportRingtoneWav()">⬇ Save Ringtone</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Sort By Popup Sheet (6 Options with Radio Buttons) -->
+<!-- Sort By Popup Sheet -->
 <div class="drawer-overlay" id="sortModalDrawer" onclick="if(event.target.id==='sortModalDrawer') closeSortModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -1949,29 +2155,123 @@
             <button class="icon-btn" onclick="closeSortModal()">✕</button>
         </div>
         <div class="playlist-scroll">
-            <div class="sort-option-row" id="sortOpt-new" onclick="selectSortOption('new')">
-                <span>Newest date first</span>
-                <span class="sort-radio-circle"></span>
+            <div class="sort-option-row" id="sortOpt-new" onclick="selectSortOption('new')"><span>Newest date first</span><span class="sort-radio-circle"></span></div>
+            <div class="sort-option-row" id="sortOpt-old" onclick="selectSortOption('old')"><span>Oldest date first</span><span class="sort-radio-circle"></span></div>
+            <div class="sort-option-row" id="sortOpt-largest" onclick="selectSortOption('largest')"><span>Largest first</span><span class="sort-radio-circle"></span></div>
+            <div class="sort-option-row" id="sortOpt-smallest" onclick="selectSortOption('smallest')"><span>Smallest first</span><span class="sort-radio-circle"></span></div>
+            <div class="sort-option-row" id="sortOpt-az" onclick="selectSortOption('az')"><span>Name A → Z</span><span class="sort-radio-circle"></span></div>
+            <div class="sort-option-row" id="sortOpt-za" onclick="selectSortOption('za')"><span>Name Z → A</span><span class="sort-radio-circle"></span></div>
+        </div>
+    </div>
+</div>
+
+<!-- HALF-SHEET RINGTONE CUTTER DRAWER (Pauses Main Theme Song When Open) -->
+<div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>✂️ Custom Ringtone Cutter</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="add-songs-pill" onclick="exportRingtoneWav()">⬇ Save</button>
+                <button class="icon-btn" onclick="closeCutterModal()">✕</button>
             </div>
-            <div class="sort-option-row" id="sortOpt-old" onclick="selectSortOption('old')">
-                <span>Oldest date first</span>
-                <span class="sort-radio-circle"></span>
+        </div>
+
+        <div class="wf-editor-wrapper" id="wfEditorBox">
+            <canvas class="wf-canvas" id="wfCanvas"></canvas>
+            <div class="wf-dim-mask" id="wfLeftMask" style="left:0; width:0%;"></div>
+            <div class="wf-dim-mask" id="wfRightMask" style="right:0; width:0%;"></div>
+            <div class="wf-playhead" id="wfPlayhead"></div>
+
+            <!-- Start Red Drop Handle -->
+            <div class="wf-handle" id="wfStartHandle" style="left:10%;">
+                <div class="wf-pin-top"></div>
+                <div class="wf-handle-line"></div>
             </div>
-            <div class="sort-option-row" id="sortOpt-largest" onclick="selectSortOption('largest')">
-                <span>Largest first</span>
-                <span class="sort-radio-circle"></span>
+
+            <!-- End White Drop Handle -->
+            <div class="wf-handle" id="wfEndHandle" style="left:85%;">
+                <div class="wf-handle-line"></div>
+                <div class="wf-pin-bottom"></div>
             </div>
-            <div class="sort-option-row" id="sortOpt-smallest" onclick="selectSortOption('smallest')">
-                <span>Smallest first</span>
-                <span class="sort-radio-circle"></span>
+        </div>
+
+        <div class="wf-meta-info">
+            <div class="wf-song-title" id="trimSongName">No Song Selected</div>
+            <div class="wf-audio-specs" id="wfSpecsText">00:00 → 00:30 (30.0s selected)</div>
+        </div>
+
+        <div class="wf-time-boxes">
+            <div class="wf-time-pill">
+                <span>Start: <strong id="wfStartTimeVal">00:00</strong></span>
+                <div class="wf-nudge-btns">
+                    <button class="wf-nudge-btn" onclick="nudgeCutterTime('start', -1)">-</button>
+                    <button class="wf-nudge-btn" onclick="nudgeCutterTime('start', 1)">+</button>
+                </div>
             </div>
-            <div class="sort-option-row" id="sortOpt-az" onclick="selectSortOption('az')">
-                <span>Name A → Z</span>
-                <span class="sort-radio-circle"></span>
+            <div class="wf-time-pill">
+                <span>End: <strong id="wfEndTimeVal">00:30</strong></span>
+                <div class="wf-nudge-btns">
+                    <button class="wf-nudge-btn" onclick="nudgeCutterTime('end', -1)">-</button>
+                    <button class="wf-nudge-btn" onclick="nudgeCutterTime('end', 1)">+</button>
+                </div>
             </div>
-            <div class="sort-option-row" id="sortOpt-za" onclick="selectSortOption('za')">
-                <span>Name Z → A</span>
-                <span class="sort-radio-circle"></span>
+        </div>
+
+        <div class="wf-bottom-controls">
+            <button class="bulk-btn" style="flex:1; padding:10px;" onclick="restartCutterClip()">↺ Replay</button>
+            <button class="sleep-set-btn" id="cutterPlayPauseBtn" style="flex:1.2; padding:10px;" onclick="toggleCutterPlayPause()">▶ Play Clip</button>
+            <button class="bulk-btn" style="flex:1; padding:10px;" onclick="stopCutterClip()">⏹ Stop</button>
+        </div>
+    </div>
+</div>
+
+<!-- HALF-SHEET SONG TAG EDITOR DRAWER (Auto-fits Content Height & Pauses Main Player) -->
+<div class="drawer-overlay" id="tagEditorDrawer" onclick="if(event.target.id==='tagEditorDrawer') closeTagEditor()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>🏷️ Edit Song Tags</h3>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="add-songs-pill" onclick="saveSongTags()">✔ Save</button>
+                <button class="icon-btn" onclick="closeTagEditor()">✕</button>
+            </div>
+        </div>
+
+        <div class="tag-scroll-body">
+            <div class="tag-top-row">
+                <div class="tag-cover-preview">
+                    <img id="tagCoverImg" alt="Cover Art">
+                    <span id="tagCoverPlaceholder" style="font-size:2rem;">🎵</span>
+                </div>
+                <div class="tag-cover-btns">
+                    <button class="bulk-btn" onclick="document.getElementById('tagCoverInput').click()">🖼️ Change Cover Image</button>
+                    <button class="bulk-btn" style="color:#fb7185;" onclick="removeTagCover()">🗑 Remove Cover</button>
+                </div>
+            </div>
+
+            <div class="tag-field-group">
+                <label>Song Title (গানের নাম)</label>
+                <input type="text" class="tag-input-box" id="tagTitleInput" placeholder="Enter song title">
+            </div>
+
+            <div class="tag-field-group">
+                <label>Artist / Singer Name (সিঙ্গারের নাম)</label>
+                <input type="text" class="tag-input-box" id="tagArtistInput" placeholder="Enter singer name">
+            </div>
+
+            <div class="tag-field-group">
+                <label>Album / Folder Name (অ্যালবামের নাম)</label>
+                <input type="text" class="tag-input-box" id="tagAlbumInput" placeholder="Enter album name">
+            </div>
+
+            <div class="tag-two-col">
+                <div class="tag-field-group">
+                    <label>Year (সাল)</label>
+                    <input type="text" class="tag-input-box" id="tagYearInput" placeholder="e.g. 2026" maxlength="4">
+                </div>
+                <div class="tag-field-group">
+                    <label>Genre (ধরন)</label>
+                    <input type="text" class="tag-input-box" id="tagGenreInput" placeholder="e.g. Romantic">
+                </div>
             </div>
         </div>
     </div>
@@ -2165,6 +2465,7 @@
         tx.objectStore("songs").getAll().onsuccess = (ev) => {
             tracks = ev.target.result.map(item => ({
                 id: item.id, name: item.name, artist: item.artist || "Unknown Singer", album: item.album || "Phone Storage",
+                year: item.year || "", genre: item.genre || "",
                 cover: item.cover || null, fav: item.fav || false,
                 fileSize: item.fileSize || (item.audioData ? item.audioData.byteLength : 0),
                 url: createSafeAudioUrl(item.audioData || item.file, item.mimeType || 'audio/mpeg')
@@ -2198,7 +2499,7 @@
 
     function extractMetadataOffline(arrayBuffer, fileName) {
         const fallbackName = fileName.replace(/\.[^/.]+$/, "");
-        const result = { title: fallbackName, artist: "Unknown Singer", album: "Local Music", cover: null };
+        const result = { title: fallbackName, artist: "Unknown Singer", album: "Local Music", year: "", genre: "", cover: null };
         try {
             const bytes = new Uint8Array(arrayBuffer);
             if (bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return result;
@@ -2219,6 +2520,8 @@
                 if (frameId === 'TIT2') { const t = decodeId3Text(bytes, dataStart, frameSize); if (t) result.title = t; }
                 else if (frameId === 'TPE1') { const a = decodeId3Text(bytes, dataStart, frameSize); if (a) result.artist = a; }
                 else if (frameId === 'TALB') { const al = decodeId3Text(bytes, dataStart, frameSize); if (al) result.album = al; }
+                else if (frameId === 'TYER' || frameId === 'TDRC') { const y = decodeId3Text(bytes, dataStart, frameSize); if (y) result.year = y.slice(0, 4); }
+                else if (frameId === 'TCON') { const g = decodeId3Text(bytes, dataStart, frameSize); if (g) result.genre = g; }
                 else if (frameId === 'APIC' && !result.cover) {
                     const enc = bytes[dataStart];
                     let p = dataStart + 1, mime = "";
@@ -2276,12 +2579,12 @@
             await new Promise((res) => {
                 const tx = db.transaction("songs", "readwrite");
                 tx.objectStore("songs").add({
-                    name: meta.title, artist: meta.artist, album: meta.album, cover: meta.cover,
+                    name: meta.title, artist: meta.artist, album: meta.album, year: meta.year, genre: meta.genre, cover: meta.cover,
                     fav: false, fileSize: arrayBuffer.byteLength, audioData: arrayBuffer, mimeType: mimeType
                 }).onsuccess = (ev) => {
                     tracks.push({
                         id: ev.target.result, name: meta.title, artist: meta.artist, album: meta.album,
-                        cover: meta.cover, fav: false, fileSize: arrayBuffer.byteLength, url: safeUrl
+                        year: meta.year, genre: meta.genre, cover: meta.cover, fav: false, fileSize: arrayBuffer.byteLength, url: safeUrl
                     });
                     addedNames.push(meta.title);
                     res();
@@ -2298,7 +2601,7 @@
         else if (addedNames.length > 1) showStatusNotification(`Added: ${addedNames[0]} (+${addedNames.length - 1} more)`);
         fileInput.value = '';
     });
-       function formatTime(seconds) {
+        function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -2407,6 +2710,7 @@
                 isPlaying = true;
                 playPauseBtn.innerHTML = pauseSvg;
                 miniPlayBtn.innerHTML = pauseSvg;
+                if (typeof syncCutterPlayButton === 'function') syncCutterPlayButton(true);
                 requestAnimationFrame(() => {
                     vinylDisc.classList.add('playing');
                     tonearm.classList.add('engaged');
@@ -2429,6 +2733,7 @@
         isPlaying = false;
         playPauseBtn.innerHTML = playSvg;
         miniPlayBtn.innerHTML = playSvg;
+        if (typeof syncCutterPlayButton === 'function') syncCutterPlayButton(false);
         resetAllThemeAnimations();
         if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, audioPlayer.currentTime);
         updateVisualizerAnimation(false);
@@ -2557,7 +2862,7 @@
             if (err && err.name !== 'AbortError') showStatusNotification("Could not share song", true);
         }
     }
-         function toggleFavorite() {
+        function toggleFavorite() {
         if (tracks.length === 0) return;
         const current = tracks[currentIndex];
         current.fav = !current.fav;
@@ -2650,7 +2955,7 @@
         img.src = dataUrl;
     }
 
-    /* Library 3-Dot Vertical 4-Icon Menu */
+    /* Library 3-Dot Vertical 5-Icon Menu */
     function openSongActionMenu(idx, event) {
         if (event) event.stopPropagation();
         if (idx < 0 || idx >= tracks.length) return;
@@ -2662,7 +2967,7 @@
 
         applyCoverOutlineToPill(tracks[idx].cover, box);
 
-        const boxWidth = 50, boxHeight = 186, safeBottomLimit = window.innerHeight - 85;
+        const boxWidth = 50, boxHeight = 232, safeBottomLimit = window.innerHeight - 85;
         let leftPos = btnRect.right - boxWidth;
         if (leftPos < 12) leftPos = 12;
 
@@ -2690,6 +2995,7 @@
         const idx = actionTargetTrackIndex;
         closeSongActionDrawer();
         if (action === 'addFolder') openChooseFolderForSong(idx);
+        else if (action === 'tag') openTagEditor(idx);
         else if (action === 'sleep') openSleepModal();
         else if (action === 'share') shareTrackByIndex(idx);
         else if (action === 'delete') deleteTrackByIndex(idx);
@@ -2940,17 +3246,20 @@
         let librarySearchQuery = "";
 
     function openLibrarySearch() {
+        const headerBar = document.getElementById('libHeaderBar');
         const overlay = document.getElementById('libSearchOverlay');
         const input = document.getElementById('libSearchInput');
+        headerBar.classList.add('search-active');
         overlay.classList.add('open');
-        setTimeout(() => input.focus(), 120);
+        setTimeout(() => input.focus(), 140);
     }
 
     function closeLibrarySearch() {
+        const headerBar = document.getElementById('libHeaderBar');
         const overlay = document.getElementById('libSearchOverlay');
         const input = document.getElementById('libSearchInput');
-        if (!overlay) return;
-        overlay.classList.remove('open');
+        if (headerBar) headerBar.classList.remove('search-active');
+        if (overlay) overlay.classList.remove('open');
         if (input) { input.value = ''; input.blur(); }
         if (librarySearchQuery !== "") {
             librarySearchQuery = "";
@@ -3136,7 +3445,6 @@
             return;
         }
 
-        // If user is typing in Search Bar, show matching songs immediately from any tab
         if (librarySearchQuery) {
             container.innerHTML = '';
             const matched = indexedTracks.filter(item =>
@@ -3190,7 +3498,6 @@
         }
 
         if (currentLibTab === 'all') {
-            // Sort by Button Row
             const sortBar = document.createElement('div');
             sortBar.className = 'sort-bar-row';
             const currentSortLabel = sortLabelsMap[allSongsSortMode] || "Newest date first";
@@ -3204,19 +3511,12 @@
             container.appendChild(sortBar);
 
             const sortedItems = [...indexedTracks];
-            if (allSongsSortMode === 'new') {
-                sortedItems.sort((a, b) => (b.track.id || b.originalIndex) - (a.track.id || a.originalIndex));
-            } else if (allSongsSortMode === 'old') {
-                sortedItems.sort((a, b) => (a.track.id || a.originalIndex) - (b.track.id || b.originalIndex));
-            } else if (allSongsSortMode === 'largest') {
-                sortedItems.sort((a, b) => (b.track.fileSize || 0) - (a.track.fileSize || 0));
-            } else if (allSongsSortMode === 'smallest') {
-                sortedItems.sort((a, b) => (a.track.fileSize || 0) - (b.track.fileSize || 0));
-            } else if (allSongsSortMode === 'az') {
-                sortedItems.sort((a, b) => a.track.name.localeCompare(b.track.name, undefined, { sensitivity: 'base' }));
-            } else if (allSongsSortMode === 'za') {
-                sortedItems.sort((a, b) => b.track.name.localeCompare(a.track.name, undefined, { sensitivity: 'base' }));
-            }
+            if (allSongsSortMode === 'new') sortedItems.sort((a, b) => (b.track.id || b.originalIndex) - (a.track.id || a.originalIndex));
+            else if (allSongsSortMode === 'old') sortedItems.sort((a, b) => (a.track.id || a.originalIndex) - (b.track.id || b.originalIndex));
+            else if (allSongsSortMode === 'largest') sortedItems.sort((a, b) => (b.track.fileSize || 0) - (a.track.fileSize || 0));
+            else if (allSongsSortMode === 'smallest') sortedItems.sort((a, b) => (a.track.fileSize || 0) - (b.track.fileSize || 0));
+            else if (allSongsSortMode === 'az') sortedItems.sort((a, b) => a.track.name.localeCompare(b.track.name, undefined, { sensitivity: 'base' }));
+            else if (allSongsSortMode === 'za') sortedItems.sort((a, b) => b.track.name.localeCompare(a.track.name, undefined, { sensitivity: 'base' }));
             renderSongList(sortedItems, container);
         }
         else if (currentLibTab === 'favorites') renderSongList(indexedTracks.filter(item => item.track.fav), container);
@@ -3244,6 +3544,7 @@
             updateSeekBarFill((audioPlayer.currentTime / audioPlayer.duration) * 100);
             currentTimeEl.innerText = formatTime(audioPlayer.currentTime);
             totalDurationEl.innerText = formatTime(audioPlayer.duration);
+            if (typeof updateCutterLivePlayhead === 'function') updateCutterLivePlayhead();
             const now = Date.now();
             if (tracks[currentIndex] && now - lastSavedTimeTick > 2000) {
                 lastSavedTimeTick = now;
@@ -3280,6 +3581,7 @@
             isPlaying = false;
             playPauseBtn.innerHTML = playSvg;
             miniPlayBtn.innerHTML = playSvg;
+            if (typeof syncCutterPlayButton === 'function') syncCutterPlayButton(false);
             resetAllThemeAnimations();
             if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, audioPlayer.currentTime);
             updateVisualizerAnimation(false);
@@ -3325,34 +3627,22 @@
     })();
 
     /* 5-Band EQ + Bass Boost Engine & Classic Smooth Wave Visualizer */
-    let audioCtx = null, audioSourceNode = null, bassFilterNode = null;
-    let eqFilters = [];
+    let audioCtx = null, audioSourceNode = null, bassFilterNode = null, eqFilters = [];
 
     function initWebAudioEngine() {
-        if (audioCtx) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            return;
-        }
+        if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
         try {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContextClass();
             audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
-
             const freqs = [60, 230, 910, 3600, 14000];
             eqFilters = freqs.map((f) => {
                 const filter = audioCtx.createBiquadFilter();
-                filter.type = 'peaking';
-                filter.frequency.value = f;
-                filter.Q.value = 1.1;
-                filter.gain.value = 0;
+                filter.type = 'peaking'; filter.frequency.value = f; filter.Q.value = 1.1; filter.gain.value = 0;
                 return filter;
             });
-
             bassFilterNode = audioCtx.createBiquadFilter();
-            bassFilterNode.type = 'lowshelf';
-            bassFilterNode.frequency.value = 110;
-            bassFilterNode.gain.value = 0;
-
+            bassFilterNode.type = 'lowshelf'; bassFilterNode.frequency.value = 110; bassFilterNode.gain.value = 0;
             let prevNode = audioSourceNode;
             eqFilters.forEach(f => { prevNode.connect(f); prevNode = f; });
             prevNode.connect(bassFilterNode);
@@ -3363,10 +3653,7 @@
     function updateVisualizerAnimation(active) {
         clearInterval(visInterval);
         const bars = document.querySelectorAll('.v-bar');
-        if (!active) {
-            bars.forEach(b => b.style.height = '8px');
-            return;
-        }
+        if (!active) { bars.forEach(b => b.style.height = '8px'); return; }
         visInterval = setInterval(() => {
             bars.forEach((b, idx) => {
                 const centerFactor = 1 - Math.abs(idx - 9.5) / 12;
@@ -3375,21 +3662,19 @@
         }, 110);
     }
 
-    /* Theme Page Vertical 5-Icon Pill Menu */
+    /* Theme Page Vertical 6-Icon Pill Menu */
     function openPlayerMoreMenu(event) {
         if (event) event.stopPropagation();
         const box = document.getElementById('playerMorePillBox');
         const backdrop = document.getElementById('playerMoreBackdrop');
         const btnRect = event.currentTarget.getBoundingClientRect();
-
         const currentCover = (tracks[currentIndex] && tracks[currentIndex].cover) ? tracks[currentIndex].cover : null;
         applyCoverOutlineToPill(currentCover, box);
 
-        const boxWidth = 50;
-        const boxHeight = 232;
+        const boxWidth = 50, boxHeight = 276;
         let leftPos = btnRect.left + (btnRect.width / 2) - (boxWidth / 2);
         if (leftPos + boxWidth > window.innerWidth - 12) leftPos = window.innerWidth - boxWidth - 12;
-        const topPos = Math.max(60, btnRect.top - boxHeight - 8);
+        const topPos = Math.max(55, btnRect.top - boxHeight - 8);
 
         box.style.left = `${leftPos}px`;
         box.style.top = `${topPos}px`;
@@ -3408,7 +3693,8 @@
         if (action === 'addFolder') {
             if (tracks.length === 0) { showStatusNotification("No song selected", true); return; }
             openChooseFolderForSong(currentIndex);
-        } else if (action === 'speed') openSpeedModal();
+        } else if (action === 'tag') openTagEditor(currentIndex);
+        else if (action === 'speed') openSpeedModal();
         else if (action === 'sleep') openSleepModal();
         else if (action === 'eq') openEqModal();
         else if (action === 'cutter') openCutterModal();
@@ -3428,11 +3714,8 @@
 
     /* 5-Band Equalizer & Bass Boost */
     const eqPresetsMap = {
-        normal: [0, 0, 0, 0, 0],
-        bass:   [8, 5, 0, 1, 2],
-        pop:    [-1, 3, 5, 3, -1],
-        rock:   [5, 3, -1, 4, 6],
-        vocal:  [-2, 1, 5, 4, 1]
+        normal: [0, 0, 0, 0, 0], bass: [8, 5, 0, 1, 2],
+        pop: [-1, 3, 5, 3, -1], rock: [5, 3, -1, 4, 6], vocal: [-2, 1, 5, 4, 1]
     };
     function openEqModal() { initWebAudioEngine(); requestAnimationFrame(() => document.getElementById('eqModalDrawer').classList.add('open')); }
     function closeEqModal() { document.getElementById('eqModalDrawer').classList.remove('open'); }
@@ -3447,11 +3730,7 @@
         document.querySelectorAll('.eq-preset-chip').forEach(c => c.classList.remove('active'));
         if (btnEl) btnEl.classList.add('active');
         const gains = eqPresetsMap[presetName] || [0, 0, 0, 0, 0];
-        gains.forEach((g, idx) => {
-            const slider = document.getElementById(`eqBand${idx}`);
-            if (slider) slider.value = g;
-            onEqBandChange(idx, g);
-        });
+        gains.forEach((g, idx) => { const s = document.getElementById(`eqBand${idx}`); if (s) s.value = g; onEqBandChange(idx, g); });
     }
     function setExtraBass(val) {
         initWebAudioEngine();
@@ -3459,54 +3738,235 @@
         if (bassFilterNode) bassFilterNode.gain.value = dbVal;
         document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
     }
+        /* =========================================================================
+       HALF-SHEET VISUAL WAVEFORM RINGTONE CUTTER (Pauses Main Theme Song)
+       ========================================================================= */
+    let wfPeaks = [], wfDecodedBuffer = null, wfStartRatio = 0.08, wfEndRatio = 0.75, wfDragging = null;
+    let isCutterPreviewMode = false;
 
-    /* Custom Ringtone Cutter (WAV Export) */
-    function openCutterModal() {
-        if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) {
-            showStatusNotification("Play a song first to cut ringtone", true);
-            return;
-        }
-        const dur = Math.floor(audioPlayer.duration);
-        const startSlider = document.getElementById('trimStartSlider');
-        const endSlider = document.getElementById('trimEndSlider');
-        startSlider.max = dur - 1; endSlider.max = dur;
-        startSlider.value = 0; endSlider.value = Math.min(30, dur);
-        document.getElementById('trimSongName').innerText = `Song: ${tracks[currentIndex].name}`;
-        updateTrimLabels();
-        requestAnimationFrame(() => document.getElementById('cutterModalDrawer').classList.add('open'));
-    }
-    function closeCutterModal() { document.getElementById('cutterModalDrawer').classList.remove('open'); }
-    function updateTrimLabels() {
-        const s = document.getElementById('trimStartSlider'), e = document.getElementById('trimEndSlider');
-        if (parseInt(s.value) >= parseInt(e.value)) e.value = Math.min(parseInt(e.max), parseInt(s.value) + 1);
-        document.getElementById('trimStartLabel').innerText = formatTime(parseInt(s.value));
-        document.getElementById('trimEndLabel').innerText = formatTime(parseInt(e.value));
-    }
-    function previewRingtoneClip() {
-        const startSec = parseInt(document.getElementById('trimStartSlider').value);
-        const endSec = parseInt(document.getElementById('trimEndSlider').value);
-        audioPlayer.currentTime = startSec; playTrack();
-        clearTimeout(window.clipPreviewTimer);
-        window.clipPreviewTimer = setTimeout(() => pauseTrack(), (endSec - startSec) * 1000);
-    }
-    async function exportRingtoneWav() {
-        if (tracks.length === 0 || !db) return;
-        const startSec = parseInt(document.getElementById('trimStartSlider').value);
-        const endSec = parseInt(document.getElementById('trimEndSlider').value);
-        if (endSec <= startSec) return;
+    async function openCutterModal() {
+        if (tracks.length === 0 || !db) { showStatusNotification("Select a song first", true); return; }
+        if (isPlaying) pauseTrack();
 
-        showStatusNotification("Cutting ringtone...");
+        const target = tracks[currentIndex];
+        document.getElementById('trimSongName').innerText = target.name;
+        document.getElementById('wfSpecsText').innerText = "Loading audio waveform...";
+        isCutterPreviewMode = false;
+        syncCutterPlayButton(false);
+
+        const overlay = document.getElementById('cutterModalDrawer');
+        requestAnimationFrame(() => overlay.classList.add('open'));
+
         try {
-            const target = tracks[currentIndex];
             const record = await new Promise((res) => {
                 db.transaction("songs", "readonly").objectStore("songs").get(target.id).onsuccess = (e) => res(e.target.result);
             });
             const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const decoded = await tempCtx.decodeAudioData(record.audioData.slice(0));
-            const sampleRate = decoded.sampleRate;
-            const startSample = Math.floor(startSec * sampleRate);
-            const frameCount = Math.floor((endSec - startSec) * sampleRate);
-            const numCh = decoded.numberOfChannels;
+            wfDecodedBuffer = await tempCtx.decodeAudioData(record.audioData.slice(0));
+            const raw = wfDecodedBuffer.getChannelData(0);
+            const samplesCount = 140;
+            const blockSize = Math.floor(raw.length / samplesCount);
+            wfPeaks = [];
+            for (let i = 0; i < samplesCount; i++) {
+                let maxVal = 0;
+                for (let j = 0; j < blockSize; j += 8) {
+                    const v = Math.abs(raw[i * blockSize + j] || 0);
+                    if (v > maxVal) maxVal = v;
+                }
+                wfPeaks.push(maxVal);
+            }
+            const dur = wfDecodedBuffer.duration;
+            wfStartRatio = 0.05;
+            wfEndRatio = Math.min(0.95, Math.max(0.18, 30 / Math.max(dur, 1)));
+            setTimeout(() => updateWaveformHandlesUI(), 80);
+        } catch (e) {
+            document.getElementById('wfSpecsText').innerText = "Unable to decode audio waveform";
+        }
+    }
+
+    function closeCutterModal() {
+        stopCutterClip();
+        document.getElementById('cutterModalDrawer').classList.remove('open');
+    }
+
+    function syncCutterPlayButton(playingState) {
+        const btn = document.getElementById('cutterPlayPauseBtn');
+        if (btn) btn.innerText = playingState ? "⏸ Pause" : "▶ Play Clip";
+    }
+
+    function toggleCutterPlayPause() {
+        if (!wfDecodedBuffer) return;
+        if (isPlaying) {
+            pauseTrack();
+            syncCutterPlayButton(false);
+        } else {
+            const dur = wfDecodedBuffer.duration;
+            const sSec = wfStartRatio * dur;
+            const eSec = wfEndRatio * dur;
+            if (audioPlayer.currentTime < sSec || audioPlayer.currentTime >= eSec - 0.15) {
+                audioPlayer.currentTime = sSec;
+            }
+            isCutterPreviewMode = true;
+            playTrack();
+            syncCutterPlayButton(true);
+        }
+    }
+
+    function restartCutterClip() {
+        if (!wfDecodedBuffer) return;
+        audioPlayer.currentTime = wfStartRatio * wfDecodedBuffer.duration;
+        isCutterPreviewMode = true;
+        playTrack();
+        syncCutterPlayButton(true);
+    }
+
+    function stopCutterClip() {
+        isCutterPreviewMode = false;
+        if (isPlaying) pauseTrack();
+        syncCutterPlayButton(false);
+        const ph = document.getElementById('wfPlayhead');
+        if (ph) ph.style.display = 'none';
+    }
+
+    function updateCutterLivePlayhead() {
+        const drawer = document.getElementById('cutterModalDrawer');
+        if (!drawer || !drawer.classList.contains('open') || !wfDecodedBuffer) return;
+        const dur = wfDecodedBuffer.duration;
+        const sSec = wfStartRatio * dur;
+        const eSec = wfEndRatio * dur;
+        const ph = document.getElementById('wfPlayhead');
+
+        if (isPlaying && isCutterPreviewMode) {
+            if (audioPlayer.currentTime >= eSec) {
+                pauseTrack();
+                audioPlayer.currentTime = sSec;
+                isCutterPreviewMode = false;
+                syncCutterPlayButton(false);
+                ph.style.display = 'none';
+                return;
+            }
+            const pct = Math.min(100, Math.max(0, (audioPlayer.currentTime / dur) * 100));
+            ph.style.display = 'block';
+            ph.style.left = `${pct}%`;
+        }
+    }
+
+    function nudgeCutterTime(which, deltaSec) {
+        if (!wfDecodedBuffer) return;
+        const dur = wfDecodedBuffer.duration;
+        const stepRatio = deltaSec / Math.max(dur, 1);
+        if (which === 'start') wfStartRatio = Math.max(0.0, Math.min(wfEndRatio - 0.02, wfStartRatio + stepRatio));
+        else wfEndRatio = Math.min(1.0, Math.max(wfStartRatio + 0.02, wfEndRatio + stepRatio));
+        updateWaveformHandlesUI();
+    }
+
+    function drawWaveformCanvas() {
+        const canvas = document.getElementById('wfCanvas');
+        const box = document.getElementById('wfEditorBox');
+        if (!canvas || !box || !wfDecodedBuffer) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = box.clientWidth || 360;
+        const h = box.clientHeight || 155;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#141517';
+        ctx.fillRect(0, 0, w, h);
+
+        const dur = wfDecodedBuffer.duration;
+        const gridCols = 11;
+        ctx.font = '600 10px sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i <= gridCols; i++) {
+            const x = (i / gridCols) * w;
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h); ctx.stroke();
+
+            if (i > 0 && i < gridCols) {
+                const sec = Math.floor((i / gridCols) * dur);
+                const m = Math.floor(sec / 60), s = sec % 60;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 14);
+            }
+        }
+
+        const midY = 20 + (h - 20) / 2;
+        const maxAmp = (h - 30) / 2;
+        const barW = w / wfPeaks.length;
+
+        wfPeaks.forEach((peak, idx) => {
+            const ratio = idx / wfPeaks.length;
+            const inSelection = ratio >= wfStartRatio && ratio <= wfEndRatio;
+            ctx.fillStyle = inSelection ? '#34d399' : '#e2e8f0';
+            const barH = Math.max(2, peak * maxAmp * 1.45);
+            ctx.fillRect(idx * barW, midY - barH, Math.max(1.5, barW - 0.8), barH * 2);
+        });
+    }
+
+    function updateWaveformHandlesUI() {
+        const startEl = document.getElementById('wfStartHandle');
+        const endEl = document.getElementById('wfEndHandle');
+        const leftMask = document.getElementById('wfLeftMask');
+        const rightMask = document.getElementById('wfRightMask');
+
+        startEl.style.left = `${wfStartRatio * 100}%`;
+        endEl.style.left = `${wfEndRatio * 100}%`;
+        leftMask.style.width = `${wfStartRatio * 100}%`;
+        rightMask.style.width = `${(1 - wfEndRatio) * 100}%`;
+
+        drawWaveformCanvas();
+
+        if (wfDecodedBuffer) {
+            const dur = wfDecodedBuffer.duration;
+            const sSec = wfStartRatio * dur;
+            const eSec = wfEndRatio * dur;
+            const sr = wfDecodedBuffer.sampleRate;
+            document.getElementById('wfStartTimeVal').innerText = formatTime(sSec);
+            document.getElementById('wfEndTimeVal').innerText = formatTime(eSec);
+            document.getElementById('wfSpecsText').innerText =
+                `Selected: ${(eSec - sSec).toFixed(1)}s • ${sr} Hz, Total ${dur.toFixed(1)}s`;
+        }
+    }
+
+    (function bindWaveformTouchDrag() {
+        const box = document.getElementById('wfEditorBox');
+        const startH = document.getElementById('wfStartHandle');
+        const endH = document.getElementById('wfEndHandle');
+        if (!box) return;
+
+        startH.addEventListener('pointerdown', (e) => { e.stopPropagation(); wfDragging = 'start'; startH.setPointerCapture(e.pointerId); });
+        endH.addEventListener('pointerdown', (e) => { e.stopPropagation(); wfDragging = 'end'; endH.setPointerCapture(e.pointerId); });
+
+        box.addEventListener('pointermove', (e) => {
+            if (!wfDragging) return;
+            const rect = box.getBoundingClientRect();
+            let ratio = (e.clientX - rect.left) / rect.width;
+            ratio = Math.max(0.0, Math.min(1.0, ratio));
+            if (wfDragging === 'start') wfStartRatio = Math.min(ratio, wfEndRatio - 0.02);
+            else wfEndRatio = Math.max(ratio, wfStartRatio + 0.02);
+            updateWaveformHandlesUI();
+        });
+
+        window.addEventListener('pointerup', () => { wfDragging = null; });
+    })();
+
+    async function exportRingtoneWav() {
+        if (!wfDecodedBuffer || tracks.length === 0) return;
+        const target = tracks[currentIndex];
+        const dur = wfDecodedBuffer.duration;
+        const sSec = wfStartRatio * dur;
+        const eSec = wfEndRatio * dur;
+        if (eSec <= sSec) return;
+
+        showStatusNotification("Saving ringtone...");
+        try {
+            const sampleRate = wfDecodedBuffer.sampleRate;
+            const startSample = Math.floor(sSec * sampleRate);
+            const frameCount = Math.floor((eSec - sSec) * sampleRate);
+            const numCh = wfDecodedBuffer.numberOfChannels;
 
             const wavBuffer = new ArrayBuffer(44 + frameCount * numCh * 2);
             const view = new DataView(wavBuffer);
@@ -3520,7 +3980,7 @@
             let offset = 44;
             for (let i = 0; i < frameCount; i++) {
                 for (let ch = 0; ch < numCh; ch++) {
-                    const sample = Math.max(-1, Math.min(1, decoded.getChannelData(ch)[startSample + i] || 0));
+                    const sample = Math.max(-1, Math.min(1, wfDecodedBuffer.getChannelData(ch)[startSample + i] || 0));
                     view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
                     offset += 2;
                 }
@@ -3533,8 +3993,110 @@
             closeCutterModal();
             showStatusNotification("Ringtone saved to Downloads!");
         } catch (err) {
-            showStatusNotification("Could not cut this audio format", true);
+            showStatusNotification("Could not export ringtone", true);
         }
+    }
+
+    /* =========================================================================
+       COMPACT HALF-SHEET SONG TAG EDITOR (Auto-fits Content Height)
+       ========================================================================= */
+    let editingTagTrackIndex = -1;
+    let tempTagCoverDataUrl = null;
+
+    function openTagEditor(idx) {
+        if (tracks.length === 0 || idx < 0 || idx >= tracks.length) {
+            showStatusNotification("No song selected", true);
+            return;
+        }
+        if (isPlaying) pauseTrack();
+
+        editingTagTrackIndex = idx;
+        const song = tracks[idx];
+        tempTagCoverDataUrl = song.cover || null;
+
+        document.getElementById('tagTitleInput').value = song.name || "";
+        document.getElementById('tagArtistInput').value = song.artist || "";
+        document.getElementById('tagAlbumInput').value = song.album || "";
+        document.getElementById('tagYearInput').value = song.year || "";
+        document.getElementById('tagGenreInput').value = song.genre || "";
+        updateTagCoverPreviewUI(tempTagCoverDataUrl);
+
+        requestAnimationFrame(() => document.getElementById('tagEditorDrawer').classList.add('open'));
+    }
+
+    function closeTagEditor() {
+        document.getElementById('tagEditorDrawer').classList.remove('open');
+        setTimeout(() => { if (document.activeElement) document.activeElement.blur(); }, 350);
+    }
+
+    function updateTagCoverPreviewUI(dataUrl) {
+        const img = document.getElementById('tagCoverImg');
+        const ph = document.getElementById('tagCoverPlaceholder');
+        if (dataUrl) { img.src = dataUrl; img.style.display = 'block'; ph.style.display = 'none'; }
+        else { img.style.display = 'none'; ph.style.display = 'block'; }
+    }
+
+    function removeTagCover() { tempTagCoverDataUrl = null; updateTagCoverPreviewUI(null); }
+
+    document.getElementById('tagCoverInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const size = 500;
+                canvas.width = size; canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+                tempTagCoverDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                updateTagCoverPreviewUI(tempTagCoverDataUrl);
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+    });
+
+    function saveSongTags() {
+        if (editingTagTrackIndex < 0 || editingTagTrackIndex >= tracks.length) return;
+        const song = tracks[editingTagTrackIndex];
+        const newTitle = document.getElementById('tagTitleInput').value.trim() || song.name;
+        const newArtist = document.getElementById('tagArtistInput').value.trim() || "Unknown Singer";
+        const newAlbum = document.getElementById('tagAlbumInput').value.trim() || "Local Music";
+        const newYear = document.getElementById('tagYearInput').value.trim();
+        const newGenre = document.getElementById('tagGenreInput').value.trim();
+
+        song.name = newTitle; song.artist = newArtist; song.album = newAlbum; song.year = newYear; song.genre = newGenre;
+        song.cover = tempTagCoverDataUrl;
+
+        if (db) {
+            const store = db.transaction("songs", "readwrite").objectStore("songs");
+            store.get(song.id).onsuccess = (e) => {
+                const record = e.target.result;
+                if (record) {
+                    record.name = newTitle; record.artist = newArtist; record.album = newAlbum;
+                    record.year = newYear; record.genre = newGenre; record.cover = tempTagCoverDataUrl;
+                    store.put(record);
+                }
+            };
+        }
+
+        if (editingTagTrackIndex === currentIndex) {
+            setSongTitle(song.name);
+            artistNameEl.innerText = song.artist;
+            miniArtistName.innerText = song.artist;
+            updateAllThemeCovers(song.cover);
+            applyCoverThemeColor(song.cover);
+            updateMediaSession();
+        }
+
+        renderLibraryContent();
+        if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+        closeTagEditor();
+        showStatusNotification("Song tags updated!");
     }
 </script>
 
