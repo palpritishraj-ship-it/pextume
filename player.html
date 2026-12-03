@@ -1676,7 +1676,7 @@
 
 <!-- Theme Page Horizontal 5-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
-<div class="floating-icon-box horizontal-pill" id="playerMorePillBox">
+<div class="floating-icon-box" id="playerMorePillBox">
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
     </button>
@@ -3129,7 +3129,7 @@
         renderRealTimeBeat();
     }
 
-    /* Theme Page Horizontal 3-Dot Floating 5-Icon Pill Menu */
+      /* Theme Page Vertical 5-Icon Pill Menu */
     function openPlayerMoreMenu(event) {
         if (event) event.stopPropagation();
         const box = document.getElementById('playerMorePillBox');
@@ -3139,15 +3139,16 @@
         const currentCover = (tracks[currentIndex] && tracks[currentIndex].cover) ? tracks[currentIndex].cover : null;
         applyCoverOutlineToPill(currentCover, box);
 
-        const boxWidth = 236, boxHeight = 50;
-        let leftPos = btnRect.right - boxWidth + 6;
-        if (leftPos < 14) leftPos = 14;
-        if (leftPos + boxWidth > window.innerWidth - 14) leftPos = window.innerWidth - boxWidth - 14;
-        const topPos = Math.max(60, btnRect.top - boxHeight - 10);
+        const boxWidth = 50;
+        const boxHeight = 232; // 5 icons stacked vertically
+        let leftPos = btnRect.left + (btnRect.width / 2) - (boxWidth / 2);
+        if (leftPos + boxWidth > window.innerWidth - 12) leftPos = window.innerWidth - boxWidth - 12;
+        const topPos = Math.max(60, btnRect.top - boxHeight - 8);
 
         box.style.left = `${leftPos}px`;
         box.style.top = `${topPos}px`;
-        box.style.transformOrigin = 'bottom right';
+        box.style.transformOrigin = 'bottom center';
+
         backdrop.classList.add('open');
         requestAnimationFrame(() => box.classList.add('open'));
     }
