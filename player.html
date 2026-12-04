@@ -145,11 +145,7 @@
             letter-spacing: 1.2px;
             color: rgba(255, 255, 255, 0.45);
             cursor: pointer;
-            transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.2s ease;
-        }
-
-        .lofi-style-text:active {
-            transform: scale(0.9);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
         }
 
         .lofi-style-text.active {
@@ -751,7 +747,7 @@
 
         .mode-tooltip.show { opacity: 1; }
 
-        /* Strictly Locked Button Slots (Zero Neighbor Shifting) */
+        /* Fixed Button Slots (Zero Neighbor Shifting + Classic Round Ripple) */
         .ctrl-icon,
         .bottom-actions .icon-btn,
         .top-header .icon-btn,
@@ -762,19 +758,37 @@
             padding: 0;
             border-radius: 50%;
             position: relative;
-            transform: translateZ(0);
-            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background-color 0.2s ease;
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .ctrl-icon:active,
-        .bottom-actions .icon-btn:active,
-        .top-header .icon-btn:active,
-        .mini-controls .icon-btn:active {
-            transform: translateZ(0) scale(0.85);
-            background-color: rgba(var(--glow-rgb), 0.28);
+        /* Classic Round Tap Ring (Strictly Inside Button Coordinates) */
+        .round-tap-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 36px;
+            height: 36px;
+            margin-top: -18px;
+            margin-left: -18px;
+            border-radius: 50%;
+            background: rgba(var(--glow-rgb), 0.28);
+            border: 1.5px solid var(--accent-color);
+            transform: scale(0.35);
+            opacity: 0.95;
+            pointer-events: none;
+            z-index: 0;
+            animation: classicRoundRipple 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Play/Pause Outer Ring Glow Effect (Outside the white button) */
+        @keyframes classicRoundRipple {
+            0%   { transform: scale(0.35); opacity: 0.95; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+
+        /* Play/Pause Outer Ring Round Effect (Outside the white button) */
         .play-ring {
             flex: 0 0 74px;
             width: 74px;
@@ -785,7 +799,6 @@
             align-items: center;
             justify-content: center;
             position: relative;
-            transform: translateZ(0);
         }
 
         .play-ring::after {
@@ -793,16 +806,22 @@
             position: absolute;
             inset: 0;
             border-radius: 50%;
-            border: 2.5px solid var(--accent-color);
-            box-shadow: 0 0 18px rgba(var(--glow-rgb), 0.85), inset 0 0 10px rgba(var(--glow-rgb), 0.45);
+            border: 2px solid var(--accent-color);
+            background: transparent;
+            box-shadow: 0 0 16px rgba(var(--glow-rgb), 0.8);
             opacity: 0;
-            transform: scale(0.94);
+            transform: scale(0.95);
             pointer-events: none;
             z-index: 1;
         }
 
         .play-ring.outer-rippling::after {
-            animation: playOuterWave 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: playOuterRoundWave 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes playOuterRoundWave {
+            0%   { transform: scale(0.95); opacity: 0.95; }
+            100% { transform: scale(1.32); opacity: 0; }
         }
 
         .play-circle-btn {
@@ -820,15 +839,17 @@
             justify-content: center;
             position: relative;
             z-index: 2;
-            transform: translateZ(0);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
             user-select: none;
         }
 
-        .play-circle-btn:active {
-            transform: translateZ(0) scale(0.88);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        .ctrl-icon > svg,
+        .bottom-actions .icon-btn > svg,
+        .top-header .icon-btn > svg,
+        .mini-controls .icon-btn > svg,
+        .play-circle-btn > svg {
+            position: relative;
+            z-index: 2;
         }
 
         .bottom-actions {
@@ -841,21 +862,6 @@
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
 
-        @keyframes playOuterWave {
-            0%   { transform: scale(0.95); opacity: 0.95; }
-            100% { transform: scale(1.34); opacity: 0; }
-        }
-
-        .btn-icon-pop svg {
-            animation: iconSpringPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes iconSpringPop {
-            0%   { transform: scale(0.84); }
-            55%  { transform: scale(1.14); }
-            100% { transform: scale(1); }
-        }
-        
         /* YouTube-Style Horizontal Seek Overlay */
         .yt-seek-indicator {
             position: absolute;
@@ -1383,7 +1389,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                /* Symmetric Bottom Sheet Drawer */
+                 /* Symmetric Bottom Sheet Drawer */
         .drawer-overlay {
             position: fixed;
             inset: 0;
@@ -3384,7 +3390,7 @@
         }
     }
 
-     /* Locked Tactile Button Feedback & Outer Play/Pause Wave (Zero Neighbor Movement) */
+    /* Classic Round Ripple & Outer Play/Pause Wave */
     (function enableControlButtonAnimations() {
         const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
 
@@ -3399,14 +3405,18 @@
                     void ring.offsetWidth;
                     ring.classList.add('outer-rippling');
                 }
+                return;
             }
 
-            btn.classList.remove('btn-icon-pop');
-            void btn.offsetWidth;
-            btn.classList.add('btn-icon-pop');
+            const prevCircle = btn.querySelector('.round-tap-circle');
+            if (prevCircle) prevCircle.remove();
+
+            const circle = document.createElement('span');
+            circle.className = 'round-tap-circle';
+            btn.appendChild(circle);
+            setTimeout(() => { if (circle.parentNode) circle.remove(); }, 460);
         }, { passive: true });
     })();
-
 
     function toggleFavorite() {
         if (tracks.length === 0) return;
@@ -3594,7 +3604,7 @@
         }
         customFolders.push(newFolder); saveCustomFolders(); closeChooseFolderDrawer(); renderLibraryContent();
     }
-        const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+         const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
     const heartFilledSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
     const micVectorSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
     const trashMiniSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
