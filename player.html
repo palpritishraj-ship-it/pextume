@@ -751,7 +751,7 @@
 
         .mode-tooltip.show { opacity: 1; }
 
-        /* Isolated Tactile Button Animation (Zero Neighbor Shifting) */
+        /* Pure GPU Isolated Tactile Button Animation (Zero Neighbor Shifting) */
         .ctrl-icon,
         .bottom-actions .icon-btn,
         .top-header .icon-btn,
@@ -761,20 +761,41 @@
             padding: 0;
             border-radius: 50%;
             position: relative;
-            overflow: visible;
             flex-shrink: 0;
-            contain: layout style;
-            will-change: transform;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+            transform: translateZ(0);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
         }
 
         .ctrl-icon:active,
         .bottom-actions .icon-btn:active,
         .top-header .icon-btn:active,
         .mini-controls .icon-btn:active {
-            transform: scale(0.84);
+            transform: translateZ(0) scale(0.84);
         }
 
+        .ctrl-icon::after,
+        .bottom-actions .icon-btn::after,
+        .top-header .icon-btn::after,
+        .mini-controls .icon-btn::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent-color);
+            background: radial-gradient(circle, rgba(var(--glow-rgb), 0.35) 0%, transparent 72%);
+            opacity: 0;
+            transform: scale(0.55);
+            pointer-events: none;
+        }
+
+        .ctrl-icon.rippling::after,
+        .bottom-actions .icon-btn.rippling::after,
+        .top-header .icon-btn.rippling::after,
+        .mini-controls .icon-btn.rippling::after {
+            animation: isolatedRippleOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Play/Pause Outer Ring Glow Effect (Outside the white button) */
         .play-ring {
             width: 74px;
             height: 74px;
@@ -783,8 +804,26 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
             flex-shrink: 0;
-            contain: layout style;
+            transform: translateZ(0);
+        }
+
+        .play-ring::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid var(--accent-color);
+            box-shadow: 0 0 18px rgba(var(--glow-rgb), 0.85), inset 0 0 10px rgba(var(--glow-rgb), 0.45);
+            opacity: 0;
+            transform: scale(0.92);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .play-ring.outer-rippling::after {
+            animation: playOuterWave 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .play-circle-btn {
@@ -800,16 +839,16 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            z-index: 2;
             flex-shrink: 0;
-            contain: layout style;
-            will-change: transform;
+            transform: translateZ(0);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
             user-select: none;
         }
 
         .play-circle-btn:active {
-            transform: scale(0.88);
+            transform: translateZ(0) scale(0.88);
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
 
@@ -823,40 +862,23 @@
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
 
-        .btn-tap-ripple {
-            position: absolute;
-            inset: 0;
-            margin: auto;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, rgba(var(--glow-rgb), 0.12) 70%, transparent 100%);
-            border: 1.5px solid var(--accent-color);
-            transform: scale(0.4);
-            opacity: 0.9;
-            pointer-events: none;
-            z-index: 1;
-            animation: controlRippleBurst 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .play-circle-btn .btn-tap-ripple {
-            width: 58px;
-            height: 58px;
-            border-width: 2px;
-        }
-
-        @keyframes controlRippleBurst {
-            0%   { transform: scale(0.4); opacity: 0.9; }
+        @keyframes isolatedRippleOut {
+            0%   { transform: scale(0.55); opacity: 0.92; }
             100% { transform: scale(1.38); opacity: 0; }
         }
 
+        @keyframes playOuterWave {
+            0%   { transform: scale(0.94); opacity: 0.95; }
+            100% { transform: scale(1.36); opacity: 0; }
+        }
+
         .btn-icon-pop svg {
-            animation: iconSpringPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: iconSpringPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @keyframes iconSpringPop {
-            0%   { transform: scale(0.78); }
-            55%  { transform: scale(1.18); }
+            0%   { transform: scale(0.82); }
+            55%  { transform: scale(1.16); }
             100% { transform: scale(1); }
         }
 
@@ -1281,12 +1303,41 @@
             margin-bottom: 2px;
         }
 
+        .mini-sub-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
         .mini-artist {
             font-size: 0.72rem;
             color: #94a3b8;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .mini-bt-badge {
+            display: none;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 1px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+            max-width: 135px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+        }
+
+        .mini-bt-badge.show {
+            display: inline-flex;
         }
 
         .mini-controls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
@@ -2140,7 +2191,7 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                 </button>
 
-                <div class="play-ring">
+                <div class="play-ring" id="mainPlayRing">
                     <button class="play-circle-btn" id="playPauseBtn" onclick="togglePlay()">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     </button>
@@ -2240,7 +2291,13 @@
 
             <div class="mini-info">
                 <div class="mini-title" id="miniSongTitle">No Song Selected</div>
-                <div class="mini-artist" id="miniArtistName">Tap + to add songs</div>
+                <div class="mini-sub-row">
+                    <span class="mini-artist" id="miniArtistName">Tap + to add songs</span>
+                    <span class="mini-bt-badge" id="miniBtDeviceBadge">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                        <span id="miniBtDeviceName">Bluetooth</span>
+                    </span>
+                </div>
             </div>
 
             <div class="mini-controls" onclick="event.stopPropagation()">
@@ -2586,6 +2643,8 @@
     const miniDefIcon = document.getElementById('miniDefIcon');
     const miniSongTitle = document.getElementById('miniSongTitle');
     const miniArtistName = document.getElementById('miniArtistName');
+    const miniBtDeviceBadge = document.getElementById('miniBtDeviceBadge');
+    const miniBtDeviceName = document.getElementById('miniBtDeviceName');
     const miniPlayBtn = document.getElementById('miniPlayBtn');
 
     const playPauseBtn = document.getElementById('playPauseBtn');
@@ -2610,6 +2669,65 @@
 
     const playSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
     const pauseSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+
+    /* Connected Bluetooth Audio Device Detection for Mini Player */
+    function updateMiniPlayerBluetoothUI(deviceLabel) {
+        if (!miniBtDeviceBadge || !miniBtDeviceName) return;
+        if (deviceLabel && deviceLabel.trim()) {
+            miniBtDeviceName.innerText = deviceLabel.trim();
+            miniBtDeviceBadge.classList.add('show');
+            miniBtDeviceBadge.title = deviceLabel.trim();
+        } else {
+            miniBtDeviceBadge.classList.remove('show');
+        }
+    }
+
+    async function detectConnectedBluetoothAudio() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+            updateMiniPlayerBluetoothUI(null);
+            return;
+        }
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const outputs = devices.filter(d => d.kind === 'audiooutput');
+            const btKeywords = /(bluetooth|bt|aavante|boat|jbl|sony|bose|airpods|buds|neckband|headset|headphone|tws|soundbar|speaker|carvaan|marshall|oneplus|realme|anker|soundcore)/i;
+
+            const matchedBt = outputs.find(d => d.label && btKeywords.test(d.label));
+            if (matchedBt) {
+                updateMiniPlayerBluetoothUI(matchedBt.label);
+                return;
+            }
+
+            const nonDefaultLabeled = outputs.find(d =>
+                d.label &&
+                d.deviceId !== 'default' &&
+                d.deviceId !== 'communications' &&
+                !/speaker|earpiece|built-in|internal|wired|usb/i.test(d.label)
+            );
+            if (nonDefaultLabeled) {
+                updateMiniPlayerBluetoothUI(nonDefaultLabeled.label);
+                return;
+            }
+
+            const hasUnlabeledBt = outputs.some(d =>
+                !d.label && d.deviceId !== 'default' && d.deviceId !== 'communications'
+            );
+            if (hasUnlabeledBt) {
+                updateMiniPlayerBluetoothUI("Bluetooth Audio");
+                return;
+            }
+
+            updateMiniPlayerBluetoothUI(null);
+        } catch (e) {
+            updateMiniPlayerBluetoothUI(null);
+        }
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', detectConnectedBluetoothAudio);
+    }
+    window.addEventListener('focus', detectConnectedBluetoothAudio);
+    setTimeout(detectConnectedBluetoothAudio, 300);
 
     const modeIcons = [
         `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
@@ -2979,6 +3097,7 @@
         updateFavUI();
         updateMediaSession();
         precacheCurrentShareFile(index);
+        detectConnectedBluetoothAudio();
         saveLastPlaybackState(current.id, resumeTime);
 
         if (resumeTime > 0) {
@@ -3033,6 +3152,7 @@
 
     function playTrack() {
         if (tracks.length === 0) return;
+        detectConnectedBluetoothAudio();
         const playPromise = audioPlayer.play();
         if (playPromise !== undefined) {
             playPromise.then(() => {
@@ -3290,7 +3410,7 @@
         }
     }
 
-    /* Isolated Tactile Tap Ripple & Spring Animation */
+    /* Pure CSS-Class Tactile Ripple & Outer Play/Pause Wave (Zero Neighbor Movement) */
     (function enableControlButtonAnimations() {
         const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
 
@@ -3298,13 +3418,18 @@
             const btn = e.target.closest(selector);
             if (!btn) return;
 
-            const oldRipple = btn.querySelector('.btn-tap-ripple');
-            if (oldRipple) oldRipple.remove();
-
-            const ripple = document.createElement('span');
-            ripple.className = 'btn-tap-ripple';
-            btn.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 460);
+            if (btn.id === 'playPauseBtn') {
+                const ring = btn.closest('.play-ring');
+                if (ring) {
+                    ring.classList.remove('outer-rippling');
+                    void ring.offsetWidth;
+                    ring.classList.add('outer-rippling');
+                }
+            } else {
+                btn.classList.remove('rippling');
+                void btn.offsetWidth;
+                btn.classList.add('rippling');
+            }
 
             btn.classList.remove('btn-icon-pop');
             void btn.offsetWidth;
@@ -4216,12 +4341,23 @@
         stage.addEventListener('pointerleave', endHold2x);
         stage.addEventListener('contextmenu', (e) => e.preventDefault());
     })();
-        /* Original-Voice 1-Tap Lofi Audio Engine (1.0x Speed + Soft Reverb + Warm Tone) */
+        /* Deeper Original-Voice Lofi Audio Engine (1.0x Speed + Rich Dreamy Reverb + Warm Lowpass + Soft Tape Saturation) */
     let audioCtx = null, audioSourceNode = null, bassFilterNode = null;
-    let lofiLowpassNode = null, lofiDryGain = null, lofiWetGain = null, lofiConvolver = null;
+    let lofiLowpassNode = null, lofiShaperNode = null, lofiDryGain = null, lofiWetGain = null, lofiConvolver = null;
     let isLofiModeActive = false;
 
-    function buildSoftLofiImpulse(ctx, durationSec = 1.8, decay = 2.6) {
+    function makeSoftTapeCurve(amount = 18) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < samples; i++) {
+            const x = (i * 2) / samples - 1;
+            curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+    }
+
+    function buildDreamyLofiImpulse(ctx, durationSec = 2.4, decay = 2.2) {
         const rate = ctx.sampleRate;
         const length = Math.floor(rate * durationSec);
         const impulse = ctx.createBuffer(2, length, rate);
@@ -4229,7 +4365,8 @@
             const data = impulse.getChannelData(ch);
             for (let i = 0; i < length; i++) {
                 const env = Math.pow(1 - i / length, decay);
-                data[i] = (Math.random() * 2 - 1) * env * 0.65;
+                const warmTone = Math.sin(i * 0.015 * (ch + 1)) * 0.12;
+                data[i] = ((Math.random() * 2 - 1) * 0.88 + warmTone) * env * 0.78;
             }
         }
         return impulse;
@@ -4244,16 +4381,20 @@
 
             bassFilterNode = audioCtx.createBiquadFilter();
             bassFilterNode.type = 'lowshelf';
-            bassFilterNode.frequency.value = 110;
+            bassFilterNode.frequency.value = 125;
             bassFilterNode.gain.value = 0;
+
+            lofiShaperNode = audioCtx.createWaveShaper();
+            lofiShaperNode.curve = makeSoftTapeCurve(0);
+            lofiShaperNode.oversample = '2x';
 
             lofiLowpassNode = audioCtx.createBiquadFilter();
             lofiLowpassNode.type = 'lowpass';
             lofiLowpassNode.frequency.value = 20000;
-            lofiLowpassNode.Q.value = 0.7;
+            lofiLowpassNode.Q.value = 0.85;
 
             lofiConvolver = audioCtx.createConvolver();
-            lofiConvolver.buffer = buildSoftLofiImpulse(audioCtx, 1.8, 2.6);
+            lofiConvolver.buffer = buildDreamyLofiImpulse(audioCtx, 2.4, 2.2);
 
             lofiDryGain = audioCtx.createGain();
             lofiDryGain.gain.value = 1.0;
@@ -4262,7 +4403,8 @@
             lofiWetGain.gain.value = 0.0;
 
             audioSourceNode.connect(bassFilterNode);
-            bassFilterNode.connect(lofiLowpassNode);
+            bassFilterNode.connect(lofiShaperNode);
+            lofiShaperNode.connect(lofiLowpassNode);
 
             lofiLowpassNode.connect(lofiDryGain);
             lofiDryGain.connect(audioCtx.destination);
@@ -4283,13 +4425,15 @@
         audioPlayer.webkitPreservesPitch = true;
 
         if (isLofiModeActive) {
-            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(5200, audioCtx.currentTime, 0.08);
-            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(0.86, audioCtx.currentTime, 0.08);
-            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.36, audioCtx.currentTime, 0.08);
-            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(4, audioCtx.currentTime, 0.08);
+            if (lofiShaperNode) lofiShaperNode.curve = makeSoftTapeCurve(22);
+            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(3400, audioCtx.currentTime, 0.08);
+            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(0.76, audioCtx.currentTime, 0.08);
+            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.56, audioCtx.currentTime, 0.08);
+            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(6.5, audioCtx.currentTime, 0.08);
             if (lofiTextBtn) lofiTextBtn.classList.add('active');
-            showStatusNotification("Lofi Mode ON");
+            showStatusNotification("Deep Lofi ON (Original Voice)");
         } else {
+            if (lofiShaperNode) lofiShaperNode.curve = makeSoftTapeCurve(0);
             if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(20000, audioCtx.currentTime, 0.08);
             if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.08);
             if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.08);

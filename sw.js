@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-player-offline-v57';
+const CACHE_NAME = 'party-player-offline-v59';
 const ASSETS = [
   '/player.html',
   '/manifest.json',
