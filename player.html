@@ -747,7 +747,7 @@
 
         .mode-tooltip.show { opacity: 1; }
 
-        /* Fixed Button Slots (Zero Neighbor Shifting + Ring + Icon Bounce) */
+                /* Fixed Button Slots (Zero Neighbor Shifting + First-Style Expanding Ring) */
         .ctrl-icon,
         .bottom-actions .icon-btn,
         .top-header .icon-btn,
@@ -759,6 +759,7 @@
             border-radius: 50%;
             position: relative;
             overflow: visible;
+            isolation: isolate;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -795,6 +796,7 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            isolation: isolate;
         }
 
         .play-ring::after {
@@ -846,29 +848,6 @@
         .play-circle-btn > svg {
             position: relative;
             z-index: 2;
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .ctrl-icon:active > svg,
-        .bottom-actions .icon-btn:active > svg,
-        .top-header .icon-btn:active > svg,
-        .mini-controls .icon-btn:active > svg,
-        .play-circle-btn:active > svg {
-            transform: scale(0.8);
-        }
-
-        .ctrl-icon.btn-icon-pop > svg,
-        .bottom-actions .icon-btn.btn-icon-pop > svg,
-        .top-header .icon-btn.btn-icon-pop > svg,
-        .mini-controls .icon-btn.btn-icon-pop > svg,
-        .play-circle-btn.btn-icon-pop > svg {
-            animation: iconSpringBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes iconSpringBounce {
-            0%   { transform: scale(0.78); }
-            55%  { transform: scale(1.18); }
-            100% { transform: scale(1); }
         }
 
         .bottom-actions {
@@ -1408,7 +1387,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                /* Symmetric Bottom Sheet Drawer */
+                 /* Symmetric Bottom Sheet Drawer */
         .drawer-overlay {
             position: fixed;
             inset: 0;
@@ -3409,17 +3388,13 @@
         }
     }
 
-    /* Hollow Ring + Spring Bounce (Zero Neighbor Movement) */
+    /* Classic Round Ripple & Outer Play/Pause Wave */
     (function enableControlButtonAnimations() {
         const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
 
         document.addEventListener('pointerdown', (e) => {
             const btn = e.target.closest(selector);
             if (!btn) return;
-
-            btn.classList.remove('btn-icon-pop');
-            void btn.offsetWidth;
-            btn.classList.add('btn-icon-pop');
 
             if (btn.id === 'playPauseBtn') {
                 const ring = btn.closest('.play-ring');
@@ -3627,7 +3602,7 @@
         }
         customFolders.push(newFolder); saveCustomFolders(); closeChooseFolderDrawer(); renderLibraryContent();
     }
-        const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+         const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
     const heartFilledSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
     const micVectorSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
     const trashMiniSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
