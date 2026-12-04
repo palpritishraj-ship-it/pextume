@@ -132,7 +132,10 @@
         }
 
         .theme-switch-btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             background: rgba(255, 255, 255, 0.16);
             color: var(--accent-color);
             font-size: 0.74rem;
@@ -142,6 +145,33 @@
             letter-spacing: 0.3px;
             cursor: pointer;
             border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hold-speed-badge {
+            position: absolute;
+            top: calc(74px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: rgba(15, 18, 38, 0.92);
+            border: 1.5px solid var(--accent-color);
+            color: #ffffff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+
+        .hold-speed-badge.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
         }
 
         #fileInput, #tagCoverInput {
@@ -174,8 +204,10 @@
         }
 
         .default-art-icon {
-            font-size: 3.4rem;
-            opacity: 0.85;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
         }
 
         /* 1. VINYL TURNTABLE */
@@ -719,6 +751,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
         }
 
         .play-circle-btn {
@@ -733,8 +766,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
             user-select: none;
+        }
+
+        .play-circle-btn:active {
+            transform: scale(0.86);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
 
         .bottom-actions {
@@ -746,6 +786,60 @@
 
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
+
+        /* Tactile Button Press Bounce & Theme-Colored Ripple Animation */
+        .ctrl-icon,
+        .bottom-actions .icon-btn,
+        .top-header .icon-btn,
+        .mini-controls .icon-btn {
+            position: relative;
+            overflow: visible;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .ctrl-icon:active,
+        .bottom-actions .icon-btn:active,
+        .top-header .icon-btn:active,
+        .mini-controls .icon-btn:active {
+            transform: scale(0.82);
+        }
+
+        .btn-tap-ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(var(--glow-rgb), 0.15) 70%, transparent 100%);
+            border: 1.5px solid var(--accent-color);
+            transform: translate(-50%, -50%) scale(0.35);
+            opacity: 0.95;
+            pointer-events: none;
+            z-index: 2;
+            animation: controlRippleBurst 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .play-circle-btn .btn-tap-ripple {
+            width: 66px;
+            height: 66px;
+            border-width: 2px;
+        }
+
+        @keyframes controlRippleBurst {
+            0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+            100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+        }
+
+        .btn-icon-pop svg {
+            animation: iconSpringPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes iconSpringPop {
+            0%   { transform: scale(0.75); }
+            55%  { transform: scale(1.22); }
+            100% { transform: scale(1); }
+        }
 
         /* YouTube-Style Horizontal Seek Overlay */
         .yt-seek-indicator {
@@ -982,6 +1076,9 @@
             font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .row-checkbox {
@@ -1001,27 +1098,36 @@
         .row-checkbox.checked { background: var(--accent-color); border-color: var(--accent-color); }
 
         .lib-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            display: flex;
             align-items: center;
             background: #12142b;
-            padding: 10px 10px;
-            gap: 6px;
+            padding: 10px 12px;
+            gap: 8px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .lib-tabs::-webkit-scrollbar {
+            display: none;
         }
 
         .tab-btn {
             background: rgba(255, 255, 255, 0.06);
             border: none;
             color: #94a3b8;
-            padding: 8px 4px;
-            border-radius: 10px;
+            padding: 8px 14px;
+            border-radius: 18px;
             font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
             transition: 0.2s;
         }
 
@@ -1271,7 +1377,6 @@
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Taller Ringtone Cutter Sheet */
         #cutterModalDrawer .playlist-drawer {
             max-height: 84vh;
         }
@@ -1288,7 +1393,14 @@
             flex-shrink: 0;
         }
 
-        .drawer-header h3 { font-size: 0.98rem; font-weight: 600; }
+        .drawer-header h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
         .playlist-scroll { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 
         /* Sleep & Speed Presets */
@@ -1545,7 +1657,6 @@
             flex-shrink: 0;
         }
 
-        /* Rounded-Square Play/Pause Ring Button for Ringtone Cutter */
         .cutter-play-ring {
             width: 64px;
             height: 56px;
@@ -1670,7 +1781,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
         }
 
         .group-title { font-size: 0.92rem; font-weight: 600; }
@@ -1745,6 +1855,9 @@
             cursor: pointer;
             text-align: left;
             width: fit-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .empty-state {
@@ -1798,7 +1911,7 @@
                     <div class="song-title" id="songTitle">No Song Selected</div>
                 </div>
                 <div class="artist-name" id="artistName">Tap + to add songs</div>
-                <div class="theme-switch-btn" id="themeSwitchBadge" onclick="cycleTheme()">🎨 Vinyl</div>
+                <div class="theme-switch-btn" id="themeSwitchBadge" onclick="cycleTheme()">Vinyl</div>
             </div>
 
             <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Add Songs">
@@ -1808,13 +1921,21 @@
             <input type="file" id="tagCoverInput" accept="image/*">
         </div>
 
-        <!-- Center Stage with 5 Themes -->
-        <div class="center-stage">
+        <!-- YouTube-Style 2x Speed Hold Badge -->
+        <div class="hold-speed-badge" id="holdSpeedBadge">
+            <span>2x</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+        </div>
+
+        <!-- Center Stage with 5 Themes (Double-Tap: Play/Pause | Press & Hold: 2x Speed) -->
+        <div class="center-stage" id="centerStageArea">
             <div class="theme-box" id="themeBox0">
                 <div class="vinyl-record" id="vinylDisc">
                     <div class="album-art-circle">
                         <img id="coverImg0" class="cover-img-shared" alt="Cover">
-                        <span class="default-art-icon" id="defIcon0">🎵</span>
+                        <span class="default-art-icon" id="defIcon0">
+                            <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                        </span>
                     </div>
                 </div>
                 <div class="tonearm-assembly">
@@ -1831,7 +1952,9 @@
                 <div class="glass-frame" id="glassFrame">
                     <div class="glass-card">
                         <img id="coverImg1" class="cover-img-shared" alt="Cover">
-                        <span class="default-art-icon" id="defIcon1">🎶</span>
+                        <span class="default-art-icon" id="defIcon1">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -1839,7 +1962,9 @@
             <div class="theme-box vis-layout" id="themeBox2">
                 <div class="vis-art">
                     <img id="coverImg2" class="cover-img-shared" alt="Cover">
-                    <span class="default-art-icon" id="defIcon2">🎧</span>
+                    <span class="default-art-icon" id="defIcon2">
+                        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                    </span>
                 </div>
                 <div class="vis-bars" id="visBarsContainer"></div>
             </div>
@@ -1850,7 +1975,9 @@
                         <div class="tape-reel" id="reelLeft"></div>
                         <div class="cassette-center-art">
                             <img id="coverImg3" class="cover-img-shared" alt="Cover">
-                            <span style="font-size:1.5rem;" id="defIcon3">📼</span>
+                            <span class="default-art-icon" id="defIcon3">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                            </span>
                         </div>
                         <div class="tape-reel" id="reelRight"></div>
                     </div>
@@ -1901,7 +2028,9 @@
                         <div class="cd-eject-pocket">
                             <div class="party-cd-disc ejected" id="partyCdDisc">
                                 <img id="coverImg4" class="cover-img-shared" alt="Cover">
-                                <span style="font-size:2rem;" id="defIcon4">💿</span>
+                                <span class="default-art-icon" id="defIcon4">
+                                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                                </span>
                             </div>
                         </div>
 
@@ -1959,7 +2088,7 @@
                     <span id="playModeIcon"></span>
                 </button>
 
-                <button class="ctrl-icon" onclick="handlePrevTap()" title="Tap: Previous | Double Tap: -10s">
+                <button class="ctrl-icon" id="prevCtrlBtn" onclick="handlePrevTap()" title="Tap: Previous | Double Tap: -10s | Hold: Rewind">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                 </button>
 
@@ -1969,7 +2098,7 @@
                     </button>
                 </div>
 
-                <button class="ctrl-icon" onclick="handleNextTap()" title="Tap: Next | Double Tap: +10s">
+                <button class="ctrl-icon" id="nextCtrlBtn" onclick="handleNextTap()" title="Tap: Next | Double Tap: +10s | Hold: Fast-Forward">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
 
@@ -2032,14 +2161,17 @@
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
                 <button class="bulk-btn" onclick="exitMultiSelectMode()">Cancel</button>
-                <button class="bulk-del-btn" id="bulkDeleteBtn" onclick="executeBulkDelete()">🗑 Delete (0)</button>
+                <button class="bulk-del-btn" id="bulkDeleteBtn" onclick="executeBulkDelete()">Delete (0)</button>
             </div>
         </div>
 
-        <div class="lib-tabs">
-            <button class="tab-btn active" id="tab-all" onclick="switchLibTab('all')">All Songs</button>
+        <!-- Scrollable 6 Tabs in Exact Order -->
+        <div class="lib-tabs" id="libTabsContainer">
+            <button class="tab-btn active" id="tab-all" onclick="switchLibTab('all')">All</button>
             <button class="tab-btn" id="tab-favorites" onclick="switchLibTab('favorites')">Favorites</button>
             <button class="tab-btn" id="tab-singers" onclick="switchLibTab('singers')">Singers</button>
+            <button class="tab-btn" id="tab-recentPlayed" onclick="switchLibTab('recentPlayed')">Recently Played</button>
+            <button class="tab-btn" id="tab-recentAdded" onclick="switchLibTab('recentAdded')">Recently Added</button>
             <button class="tab-btn" id="tab-folders" onclick="switchLibTab('folders')">Folders</button>
         </div>
 
@@ -2053,7 +2185,9 @@
 
             <div class="mini-thumb">
                 <img id="miniCoverImg" alt="Mini Cover">
-                <span id="miniDefIcon" style="font-size:1.3rem;">🎵</span>
+                <span id="miniDefIcon" style="display:flex; align-items:center; justify-content:center; color:#cbd5e1;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                </span>
             </div>
 
             <div class="mini-info">
@@ -2161,7 +2295,10 @@
 <div class="drawer-overlay" id="sleepModalDrawer" onclick="closeSleepOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
-            <h3 id="sleepModalTitle">🌙 Sleep Mode Timer</h3>
+            <h3 id="sleepModalTitle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span>Sleep Mode Timer</span>
+            </h3>
             <button class="icon-btn" onclick="closeSleepModal()">✕</button>
         </div>
         <div class="sleep-presets-grid">
@@ -2182,7 +2319,10 @@
 <div class="drawer-overlay" id="speedModalDrawer" onclick="if(event.target.id==='speedModalDrawer') closeSpeedModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
-            <h3 id="speedModalTitle">⚡ Playback Speed (1.0x)</h3>
+            <h3 id="speedModalTitle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                <span>Playback Speed (1.0x)</span>
+            </h3>
             <button class="icon-btn" onclick="closeSpeedModal()">✕</button>
         </div>
         <div class="speed-grid">
@@ -2201,7 +2341,10 @@
 <div class="drawer-overlay" id="eqModalDrawer" onclick="if(event.target.id==='eqModalDrawer') closeEqModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
-            <h3>🎛 5-Band Equalizer & Bass</h3>
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                <span>5-Band Equalizer & Bass</span>
+            </h3>
             <button class="icon-btn" onclick="closeEqModal()">✕</button>
         </div>
         <div class="eq-presets-row">
@@ -2219,7 +2362,10 @@
             <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal4">0dB</span><input type="range" class="eq-v-slider" id="eqBand4" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(4, this.value)"><span class="eq-freq-lbl">14kHz</span></div>
         </div>
         <div class="bass-boost-row">
-            <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">🔊 Extra Bass Boost</span>
+            <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Extra Bass Boost</span>
+            </span>
             <input type="range" id="bassBoostSlider" min="0" max="15" step="1" value="0" oninput="setExtraBass(this.value)" style="flex:1; accent-color:var(--accent-color);">
             <span id="bassBoostVal" style="font-size:0.78rem; font-weight:700; color:var(--accent-color); width:38px; text-align:right;">0dB</span>
         </div>
@@ -2243,14 +2389,19 @@
         </div>
     </div>
 </div>
-
 <!-- TALL RINGTONE CUTTER DRAWER -->
 <div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
-            <h3>✂️ Custom Ringtone Cutter</h3>
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                <span>Custom Ringtone Cutter</span>
+            </h3>
             <div style="display:flex; gap:8px; align-items:center;">
-                <button class="add-songs-pill" onclick="exportRingtoneWav()">⬇ Save</button>
+                <button class="add-songs-pill" style="display:inline-flex; align-items:center; gap:5px;" onclick="exportRingtoneWav()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Save</span>
+                </button>
                 <button class="icon-btn" onclick="closeCutterModal()">✕</button>
             </div>
         </div>
@@ -2301,7 +2452,10 @@
         <!-- Bottom Controls: Replay | Rounded-Square Play/Pause | Zoom + & - -->
         <div class="wf-bottom-controls">
             <div style="flex:1; display:flex;">
-                <button class="bulk-btn" style="padding:10px 16px;" onclick="restartCutterClip()">↺ Replay</button>
+                <button class="bulk-btn" style="padding:10px 14px; display:inline-flex; align-items:center; gap:5px;" onclick="restartCutterClip()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    <span>Replay</span>
+                </button>
             </div>
 
             <div class="cutter-play-ring">
@@ -2326,9 +2480,12 @@
 <div class="drawer-overlay" id="tagEditorDrawer" onclick="if(event.target.id==='tagEditorDrawer') closeTagEditor()">
     <div class="playlist-drawer">
         <div class="drawer-header">
-            <h3>🏷️ Edit Song Tags</h3>
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <span>Edit Song Tags</span>
+            </h3>
             <div style="display:flex; gap:8px; align-items:center;">
-                <button class="add-songs-pill" onclick="saveSongTags()">✔ Save</button>
+                <button class="add-songs-pill" onclick="saveSongTags()">✓ Save</button>
                 <button class="icon-btn" onclick="closeTagEditor()">✕</button>
             </div>
         </div>
@@ -2337,11 +2494,19 @@
             <div class="tag-top-row">
                 <div class="tag-cover-preview">
                     <img id="tagCoverImg" alt="Cover Art">
-                    <span id="tagCoverPlaceholder" style="font-size:2rem;">🎵</span>
+                    <span id="tagCoverPlaceholder" style="display:flex; align-items:center; justify-content:center; color:#cbd5e1;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                    </span>
                 </div>
                 <div class="tag-cover-btns">
-                    <button class="bulk-btn" onclick="document.getElementById('tagCoverInput').click()">🖼️ Change Cover Image</button>
-                    <button class="bulk-btn" style="color:#fb7185;" onclick="removeTagCover()">🗑 Remove Cover</button>
+                    <button class="bulk-btn" style="display:inline-flex; align-items:center; gap:6px;" onclick="document.getElementById('tagCoverInput').click()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Change Cover Image</span>
+                    </button>
+                    <button class="bulk-btn" style="color:#fb7185; display:inline-flex; align-items:center; gap:6px;" onclick="removeTagCover()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span>Remove Cover</span>
+                    </button>
                 </div>
             </div>
 
@@ -2434,9 +2599,16 @@
     const modeNames = ["Repeat All", "Repeat One", "Shuffle"];
     let playMode = 0;
 
-    const themeNames = ["🎨 Vinyl", "🪟 Glass", "📊 Wave", "📼 Cassette", "🎉 Party"];
+    const themeLabels = ["Vinyl", "Glass", "Wave", "Cassette", "Party"];
+    const themeVectorIcons = [
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="18" x2="6" y2="10"/><line x1="12" y1="18" x2="12" y2="6"/><line x1="18" y1="18" x2="18" y2="12"/></svg>`,
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>`,
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
+    ];
     let currentTheme = parseInt(localStorage.getItem('playerPartyThemes')) || 0;
-    if (currentTheme >= themeNames.length) currentTheme = 0;
+    if (currentTheme >= themeLabels.length) currentTheme = 0;
 
     let tracks = [];
     let currentIndex = 0;
@@ -2445,6 +2617,13 @@
     let allSongsSortMode = localStorage.getItem('allSongsSortMode_V1') || 'new';
     let db;
     let visInterval = null;
+
+    let recentlyPlayedIds = JSON.parse(localStorage.getItem('recentlyPlayedSongIds_V1') || '[]');
+    function recordRecentlyPlayed(trackId) {
+        if (!trackId) return;
+        recentlyPlayedIds = [trackId, ...recentlyPlayedIds.filter(id => id !== trackId)].slice(0, 60);
+        localStorage.setItem('recentlyPlayedSongIds_V1', JSON.stringify(recentlyPlayedIds));
+    }
 
     let customFolders = JSON.parse(localStorage.getItem('customMusicFolders_V1') || '[]');
     let activeCustomFolderId = null;
@@ -2469,16 +2648,16 @@
     }
 
     function applyVisualTheme() {
-        for (let i = 0; i < themeNames.length; i++) {
+        for (let i = 0; i < themeLabels.length; i++) {
             const box = document.getElementById(`themeBox${i}`);
             if (box) box.style.display = (currentTheme === i) ? 'flex' : 'none';
         }
-        themeSwitchBadge.innerText = themeNames[currentTheme];
+        themeSwitchBadge.innerHTML = `${themeVectorIcons[currentTheme]} <span>${themeLabels[currentTheme]}</span>`;
         localStorage.setItem('playerPartyThemes', currentTheme);
     }
     applyVisualTheme();
 
-    function cycleTheme() { currentTheme = (currentTheme + 1) % themeNames.length; applyVisualTheme(); }
+    function cycleTheme() { currentTheme = (currentTheme + 1) % themeLabels.length; applyVisualTheme(); }
 
     function setSongTitle(text) {
         songTitle.classList.remove('scrolling');
@@ -2647,8 +2826,10 @@
             toast.className = 'status-toast';
             document.body.appendChild(toast);
         }
+        const warnSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+        const okSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.6" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
         toast.style.borderColor = isWarning ? '#fbbf24' : 'var(--accent-color)';
-        toast.innerHTML = `<span style="color:${isWarning ? '#fbbf24' : 'var(--accent-color)'}; font-weight:800;">${isWarning ? '⚠️' : '✔'}</span> <span style="overflow:hidden; text-overflow:ellipsis;">${message}</span>`;
+        toast.innerHTML = `${isWarning ? warnSvg : okSvg} <span style="overflow:hidden; text-overflow:ellipsis;">${message}</span>`;
         requestAnimationFrame(() => toast.classList.add('show'));
         clearTimeout(window.statusToastTimer);
         window.statusToastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
@@ -2706,16 +2887,16 @@
     }
 
     function updateAllThemeCovers(coverUrl) {
-        for (let i = 0; i < themeNames.length; i++) {
+        for (let i = 0; i < themeLabels.length; i++) {
             const img = document.getElementById(`coverImg${i}`);
             const def = document.getElementById(`defIcon${i}`);
             if (!img || !def) continue;
             img.style.display = coverUrl ? 'block' : 'none';
-            def.style.display = coverUrl ? 'none' : 'block';
+            def.style.display = coverUrl ? 'none' : 'flex';
             if (coverUrl) img.src = coverUrl;
         }
         miniCoverImg.style.display = coverUrl ? 'block' : 'none';
-        miniDefIcon.style.display = coverUrl ? 'none' : 'block';
+        miniDefIcon.style.display = coverUrl ? 'none' : 'flex';
         if (coverUrl) miniCoverImg.src = coverUrl;
     }
 
@@ -2807,6 +2988,7 @@
                 isPlaying = true;
                 playPauseBtn.innerHTML = pauseSvg;
                 miniPlayBtn.innerHTML = pauseSvg;
+                if (tracks[currentIndex]) recordRecentlyPlayed(tracks[currentIndex].id);
                 if (typeof syncCutterPlayButton === 'function') syncCutterPlayButton(true);
                 requestAnimationFrame(() => {
                     vinylDisc.classList.add('playing');
@@ -2887,16 +3069,84 @@
     }
 
     let prevTapTimer = null, nextTapTimer = null;
+    let holdSeekTimer = null, holdSeekInterval = null, isHoldSeeking = false, ignoreNextBtnClick = false;
+
+    function performContinuousSeekStep(stepSec) {
+        if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) return;
+        const targetTime = Math.min(audioPlayer.duration, Math.max(0, audioPlayer.currentTime + stepSec));
+        audioPlayer.currentTime = targetTime;
+        updateSeekBarFill((targetTime / audioPlayer.duration) * 100);
+        currentTimeEl.innerText = formatTime(targetTime);
+        if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, targetTime);
+
+        const leftBox = document.getElementById('ytSeekLeft');
+        const rightBox = document.getElementById('ytSeekRight');
+        if (stepSec > 0) {
+            leftBox.classList.remove('show', 'anim-go');
+            document.getElementById('ytSeekRightText').innerText = `${formatTime(targetTime)}`;
+            rightBox.classList.add('show', 'anim-go');
+        } else {
+            rightBox.classList.remove('show', 'anim-go');
+            document.getElementById('ytSeekLeftText').innerText = `${formatTime(targetTime)}`;
+            leftBox.classList.add('show', 'anim-go');
+        }
+    }
+
+    function bindHoldSeekButton(btnId, stepSec) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+
+        const stopHoldSeek = () => {
+            clearTimeout(holdSeekTimer);
+            clearInterval(holdSeekInterval);
+            holdSeekTimer = null;
+            holdSeekInterval = null;
+            if (isHoldSeeking) {
+                isHoldSeeking = false;
+                ignoreNextBtnClick = true;
+                setTimeout(() => { ignoreNextBtnClick = false; }, 120);
+                setTimeout(() => {
+                    document.getElementById('ytSeekLeft').classList.remove('show', 'anim-go');
+                    document.getElementById('ytSeekRight').classList.remove('show', 'anim-go');
+                }, 350);
+            }
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            if (tracks.length === 0) return;
+            clearTimeout(holdSeekTimer);
+            clearInterval(holdSeekInterval);
+            isHoldSeeking = false;
+
+            holdSeekTimer = setTimeout(() => {
+                clearTimeout(prevTapTimer); prevTapTimer = null;
+                clearTimeout(nextTapTimer); nextTapTimer = null;
+                isHoldSeeking = true;
+                if (navigator.vibrate) navigator.vibrate(25);
+                performContinuousSeekStep(stepSec);
+                holdSeekInterval = setInterval(() => performContinuousSeekStep(stepSec), 170);
+            }, 320);
+        });
+
+        btn.addEventListener('pointerup', stopHoldSeek);
+        btn.addEventListener('pointercancel', stopHoldSeek);
+        btn.addEventListener('pointerleave', stopHoldSeek);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    bindHoldSeekButton('prevCtrlBtn', -4);
+    bindHoldSeekButton('nextCtrlBtn', 4);
 
     function handlePrevTap() {
-        if (tracks.length === 0) return;
+        if (tracks.length === 0 || ignoreNextBtnClick || isHoldSeeking) return;
         if (ytSeekActiveDir === -1) { seekRelativeSeconds(-10); return; }
         if (prevTapTimer) { clearTimeout(prevTapTimer); prevTapTimer = null; seekRelativeSeconds(-10); }
         else prevTapTimer = setTimeout(() => { prevTapTimer = null; prevTrack(); }, 280);
     }
 
     function handleNextTap() {
-        if (tracks.length === 0) return;
+        if (tracks.length === 0 || ignoreNextBtnClick || isHoldSeeking) return;
         if (ytSeekActiveDir === 1) { seekRelativeSeconds(10); return; }
         if (nextTapTimer) { clearTimeout(nextTapTimer); nextTapTimer = null; seekRelativeSeconds(10); }
         else nextTapTimer = setTimeout(() => { nextTapTimer = null; nextTrack(); }, 280);
@@ -2929,8 +3179,7 @@
             nextTrack();
         }
     });
-
-    async function shareTrackByIndex(idx) {
+        async function shareTrackByIndex(idx) {
         if (tracks.length === 0 || idx < 0 || idx >= tracks.length || !db) {
             showStatusNotification("No song to share", true);
             return;
@@ -2959,7 +3208,38 @@
             if (err && err.name !== 'AbortError') showStatusNotification("Could not share song", true);
         }
     }
-        function toggleFavorite() {
+
+    /* Universal Tactile Tap Ripple & Spring Animation for Control Buttons */
+    (function enableControlButtonAnimations() {
+        const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
+
+        document.addEventListener('pointerdown', (e) => {
+            const btn = e.target.closest(selector);
+            if (!btn) return;
+
+            const oldRipple = btn.querySelector('.btn-tap-ripple');
+            if (oldRipple) oldRipple.remove();
+
+            const ripple = document.createElement('span');
+            ripple.className = 'btn-tap-ripple';
+            btn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 480);
+
+            btn.classList.remove('btn-icon-pop');
+            void btn.offsetWidth;
+            btn.classList.add('btn-icon-pop');
+
+            if (btn.id === 'playPauseBtn') {
+                const ring = btn.closest('.play-ring');
+                if (ring) {
+                    ring.style.transform = 'scale(0.92)';
+                    setTimeout(() => { ring.style.transform = 'scale(1)'; }, 180);
+                }
+            }
+        }, { passive: true });
+    })();
+
+    function toggleFavorite() {
         if (tracks.length === 0) return;
         const current = tracks[currentIndex];
         current.fav = !current.fav;
@@ -2996,6 +3276,8 @@
 
         tracks.splice(idx, 1);
         selectedTrackIds.delete(target.id);
+        recentlyPlayedIds = recentlyPlayedIds.filter(id => id !== target.id);
+        localStorage.setItem('recentlyPlayedSongIds_V1', JSON.stringify(recentlyPlayedIds));
         customFolders.forEach(f => { f.songIds = f.songIds.filter(id => id !== target.id); });
         saveCustomFolders();
 
@@ -3019,7 +3301,6 @@
 
     function deleteCurrentTrack() { deleteTrackByIndex(currentIndex); }
 
-    /* Dynamic Cover Outline Color (Defaults to Pure White #ffffff when no cover) */
     function applyCoverOutlineToPill(dataUrl, boxEl) {
         if (!dataUrl) {
             boxEl.style.setProperty('--pill-outline', '#ffffff');
@@ -3052,7 +3333,6 @@
         img.src = dataUrl;
     }
 
-    /* Library 3-Dot Vertical 5-Icon Menu */
     function openSongActionMenu(idx, event) {
         if (event) event.stopPropagation();
         if (idx < 0 || idx >= tracks.length) return;
@@ -3098,6 +3378,8 @@
         else if (action === 'delete') deleteTrackByIndex(idx);
     }
 
+    const folderVecSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+
     function openChooseFolderForSong(idx) {
         if (idx < 0 || idx >= tracks.length) return;
         actionTargetTrackIndex = idx;
@@ -3119,10 +3401,10 @@
                 };
                 card.innerHTML = `
                     <div class="group-left">
-                        <div class="group-icon">📂</div>
+                        <div class="group-icon">${folderVecSvg}</div>
                         <div><div class="group-title">${folder.name}</div><div class="group-sub">${folder.songIds.length} Songs</div></div>
                     </div>
-                    <span style="color:var(--accent-color); font-weight:700;">${alreadyIn ? '✔ Added' : '+ Add'}</span>
+                    <span style="color:var(--accent-color); font-weight:700;">${alreadyIn ? '✓ Added' : '+ Add'}</span>
                 `;
                 list.appendChild(card);
             });
@@ -3143,7 +3425,14 @@
         }
         customFolders.push(newFolder); saveCustomFolders(); closeChooseFolderDrawer(); renderLibraryContent();
     }
-        function openLibrary(tabName) {
+        const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+    const heartFilledSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+    const micVectorSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+    const trashMiniSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+    const chevronRightSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>`;
+    const chevronLeftSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>`;
+
+    function openLibrary(tabName) {
         const targetTab = tabName || 'all';
         if (currentLibTab !== targetTab) switchLibTab(targetTab);
         else renderLibraryContent();
@@ -3174,7 +3463,7 @@
             row.className = 'track-row' + (idx === currentIndex ? ' active' : '');
             row.onclick = () => { selectTrackFromList(idx); closeQuickPlaylist(); };
             row.innerHTML = `
-                <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : '🎵'}</div>
+                <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : noteThumbSvg}</div>
                 <div class="row-meta"><div class="row-title">${track.name}</div><div class="row-artist">${track.artist}</div></div>
                 ${getWaveHtml(idx)}
             `;
@@ -3217,7 +3506,9 @@
         bar.classList.add('show');
         const count = selectedTrackIds.size;
         document.getElementById('selectedCountLabel').innerText = `${count} selected`;
-        document.getElementById('bulkDeleteBtn').innerText = (currentLibTab === 'folders' && activeCustomFolderId) ? `🗑 Remove (${count})` : `🗑 Delete (${count})`;
+        document.getElementById('bulkDeleteBtn').innerHTML = (currentLibTab === 'folders' && activeCustomFolderId)
+            ? `${trashMiniSvg} <span>Remove (${count})</span>`
+            : `${trashMiniSvg} <span>Delete (${count})</span>`;
         const allSelected = currentVisibleTrackIds.length > 0 && currentVisibleTrackIds.every(id => selectedTrackIds.has(id));
         document.getElementById('selectAllBtn').innerText = allSelected ? 'Unselect All' : 'Select All';
     }
@@ -3245,6 +3536,8 @@
         });
 
         tracks = tracks.filter(t => !selectedTrackIds.has(t.id));
+        recentlyPlayedIds = recentlyPlayedIds.filter(id => !selectedTrackIds.has(id));
+        localStorage.setItem('recentlyPlayedSongIds_V1', JSON.stringify(recentlyPlayedIds));
         customFolders.forEach(f => { f.songIds = f.songIds.filter(id => !selectedTrackIds.has(id)); });
         saveCustomFolders(); exitMultiSelectMode();
 
@@ -3268,6 +3561,7 @@
 
     /* Sleep Mode Timer */
     let sleepTimerId = null, sleepCountdownInterval = null, sleepEndTime = null, activeSleepMinutes = null, pendingSleepMinutes = null;
+    const moonHeaderSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 
     function highlightSleepPreset(mins) {
         document.querySelectorAll('#sleepModalDrawer .sleep-preset-btn').forEach(btn => btn.classList.remove('selected'));
@@ -3306,11 +3600,11 @@
         if (sleepEndTime && sleepEndTime > Date.now()) {
             const remSecs = Math.max(0, Math.ceil((sleepEndTime - Date.now()) / 1000));
             const m = Math.floor(remSecs / 60), s = remSecs % 60;
-            titleEl.innerText = `🌙 Sleep in ${m}:${s < 10 ? '0' + s : s} (${activeSleepMinutes}m)`;
+            titleEl.innerHTML = `${moonHeaderSvg} <span>Sleep in ${m}:${s < 10 ? '0' + s : s} (${activeSleepMinutes}m)</span>`;
             offBtn.style.display = 'block';
             if (sleepBtn) sleepBtn.classList.add('sleep-active');
         } else {
-            titleEl.innerText = `🌙 Sleep Mode Timer`;
+            titleEl.innerHTML = `${moonHeaderSvg} <span>Sleep Mode Timer</span>`;
             offBtn.style.display = 'none';
             if (sleepBtn) sleepBtn.classList.remove('sleep-active');
         }
@@ -3432,9 +3726,9 @@
                     openFolderSongPicker(folderId); openCustomFolderView(folderId);
                 };
                 row.innerHTML = `
-                    <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : '🎵'}</div>
+                    <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : noteThumbSvg}</div>
                     <div class="row-meta"><div class="row-title">${track.name}</div><div class="row-artist">${track.artist}</div></div>
-                    <span style="font-size:1rem; font-weight:700; color:var(--accent-color);">${isAdded ? '✔' : '+'}</span>
+                    <span style="font-size:1rem; font-weight:700; color:var(--accent-color);">${isAdded ? '✓' : '+'}</span>
                 `;
                 container.appendChild(row);
             });
@@ -3453,7 +3747,7 @@
         const container = document.getElementById('libContent');
         container.innerHTML = `
             <div class="folder-toolbar">
-                <button class="back-sub-btn" style="margin:0;" onclick="activeCustomFolderId=null; exitMultiSelectMode()">◀ Back to Folders</button>
+                <button class="back-sub-btn" style="margin:0;" onclick="activeCustomFolderId=null; exitMultiSelectMode()">${chevronLeftSvg} <span>Back to Folders</span></button>
                 <button class="add-songs-pill" onclick="openFolderSongPicker('${folder.id}')">+ Add Songs to Folder</button>
             </div>
         `;
@@ -3473,7 +3767,11 @@
         currentLibTab = tabName; activeCustomFolderId = null; isMultiSelectMode = false; selectedTrackIds.clear();
         updateBulkActionBarUI();
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(`tab-${tabName}`).classList.add('active');
+        const activeBtn = document.getElementById(`tab-${tabName}`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
         renderLibraryContent();
     }
 
@@ -3522,9 +3820,9 @@
 
             row.innerHTML = `
                 ${checkHtml}
-                <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : '🎵'}</div>
+                <div class="row-thumb">${track.cover ? `<img src="${track.cover}" alt="art">` : noteThumbSvg}</div>
                 <div class="row-meta"><div class="row-title">${track.name}</div><div class="row-artist">${track.artist}</div></div>
-                ${track.fav ? '<span style="color:#f43f5e; font-size:0.85rem;">❤️</span>' : ''}
+                ${track.fav ? `<span style="display:flex; align-items:center;">${heartFilledSvg}</span>` : ''}
                 ${getWaveHtml(originalIndex)}
                 ${dotsHtml}
             `;
@@ -3569,10 +3867,10 @@
                 card.className = 'group-card';
                 card.onclick = () => openCustomFolderView(folder.id);
                 card.innerHTML = `
-                    <div class="group-left"><div class="group-icon">📂</div><div><div class="group-title">${folder.name}</div><div class="group-sub">${count} Songs</div></div></div>
+                    <div class="group-left"><div class="group-icon">${folderVecSvg}</div><div><div class="group-title">${folder.name}</div><div class="group-sub">${count} Songs</div></div></div>
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <button class="icon-btn" onclick="deleteCustomFolder('${folder.id}', event)" title="Delete Folder" style="color:#f43f5e; padding:4px;">🗑</button>
-                        <span>▶</span>
+                        <button class="icon-btn" onclick="deleteCustomFolder('${folder.id}', event)" title="Delete Folder" style="color:#f43f5e; padding:4px;">${trashMiniSvg}</button>
+                        ${chevronRightSvg}
                     </div>
                 `;
                 container.appendChild(card);
@@ -3587,8 +3885,8 @@
             Object.keys(folderMap).sort().forEach(folder => {
                 const card = document.createElement('div');
                 card.className = 'group-card';
-                card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">◀ Back to Folders</button>`; renderSongList(folderMap[folder], container); };
-                card.innerHTML = `<div class="group-left"><div class="group-icon">📁</div><div><div class="group-title">${folder}</div><div class="group-sub">${folderMap[folder].length} Songs</div></div></div><span>▶</span>`;
+                card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">${chevronLeftSvg} <span>Back to Folders</span></button>`; renderSongList(folderMap[folder], container); };
+                card.innerHTML = `<div class="group-left"><div class="group-icon">${folderVecSvg}</div><div><div class="group-title">${folder}</div><div class="group-sub">${folderMap[folder].length} Songs</div></div></div>${chevronRightSvg}`;
                 container.appendChild(card);
             });
             return;
@@ -3628,10 +3926,27 @@
             Object.keys(singerMap).sort().forEach(singer => {
                 const card = document.createElement('div');
                 card.className = 'group-card';
-                card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">◀ Back to Singers</button>`; renderSongList(singerMap[singer], container); };
-                card.innerHTML = `<div class="group-left"><div class="group-icon">🎤</div><div><div class="group-title">${singer}</div><div class="group-sub">${singerMap[singer].length} Songs</div></div></div><span>▶</span>`;
+                card.onclick = () => { container.innerHTML = `<button class="back-sub-btn" onclick="exitMultiSelectMode()">${chevronLeftSvg} <span>Back to Singers</span></button>`; renderSongList(singerMap[singer], container); };
+                card.innerHTML = `<div class="group-left"><div class="group-icon">${micVectorSvg}</div><div><div class="group-title">${singer}</div><div class="group-sub">${singerMap[singer].length} Songs</div></div></div>${chevronRightSvg}`;
                 container.appendChild(card);
             });
+        }
+        else if (currentLibTab === 'recentPlayed') {
+            const recentList = [];
+            recentlyPlayedIds.forEach(id => {
+                const idx = tracks.findIndex(t => t.id === id);
+                if (idx !== -1) recentList.push({ track: tracks[idx], originalIndex: idx });
+            });
+            if (recentList.length === 0) {
+                updateBulkActionBarUI();
+                container.innerHTML = '<div class="empty-state">No recently played songs yet.</div>';
+            } else {
+                renderSongList(recentList, container);
+            }
+        }
+        else if (currentLibTab === 'recentAdded') {
+            const addedSorted = [...indexedTracks].sort((a, b) => (b.track.id || b.originalIndex) - (a.track.id || a.originalIndex));
+            renderSongList(addedSorted, container);
         }
     }
 
@@ -3641,7 +3956,6 @@
             updateSeekBarFill((audioPlayer.currentTime / audioPlayer.duration) * 100);
             currentTimeEl.innerText = formatTime(audioPlayer.currentTime);
             totalDurationEl.innerText = formatTime(audioPlayer.duration);
-            if (typeof updateCutterLivePlayhead === 'function') updateCutterLivePlayhead();
             const now = Date.now();
             if (tracks[currentIndex] && now - lastSavedTimeTick > 2000) {
                 lastSavedTimeTick = now;
@@ -3713,7 +4027,7 @@
         requestAnimationFrame(ensureThemeAnimationsActive);
     });
 
-    /* Swipe Gesture to Open & Close Music Library */
+    /* One-Way Directional Swipe Gestures (Left-to-Right opens Library, Right-to-Left closes Library) */
     (function enableLibrarySwipeGestures() {
         const playerScreen = document.getElementById('fullPlayerScreen');
         const libScreen = document.getElementById('libraryPage');
@@ -3731,25 +4045,97 @@
             if (ignoreSwipe || e.changedTouches.length !== 1) return;
             const dx = e.changedTouches[0].clientX - touchStartX;
             const dy = e.changedTouches[0].clientY - touchStartY;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) openLibrary('all');
+            if (dx > 60 && dx > Math.abs(dy) * 1.4) openLibrary('all');
         }, { passive: true });
 
-        let libStartX = 0, libStartY = 0;
+        let libStartX = 0, libStartY = 0, ignoreLibSwipe = false;
         libScreen.addEventListener('touchstart', (e) => {
             if (e.touches.length !== 1) return;
+            if (e.target.closest('.lib-tabs')) { ignoreLibSwipe = true; return; }
+            ignoreLibSwipe = false;
             libStartX = e.touches[0].clientX;
             libStartY = e.touches[0].clientY;
         }, { passive: true });
 
         libScreen.addEventListener('touchend', (e) => {
-            if (e.changedTouches.length !== 1) return;
+            if (ignoreLibSwipe || e.changedTouches.length !== 1) return;
             const dx = e.changedTouches[0].clientX - libStartX;
             const dy = e.changedTouches[0].clientY - libStartY;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) closeLibrary();
+            if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.4) closeLibrary();
         }, { passive: true });
     })();
 
-    /* 5-Band EQ + Bass Boost Engine & Classic Smooth Wave Visualizer */
+    /* Theme Page Center Stage: Double-Tap = Play/Pause | Press & Hold = 2x Speed */
+    (function enableStageDoubleTapAndHold2x() {
+        const stage = document.getElementById('centerStageArea');
+        const speedBadge = document.getElementById('holdSpeedBadge');
+        if (!stage) return;
+
+        let holdTimer = null;
+        let isHolding2x = false;
+        let savedNormalRate = 1.0;
+        let lastTapTime = 0;
+        let startX = 0, startY = 0;
+
+        function startHold2x() {
+            if (tracks.length === 0 || audioPlayer.paused) return;
+            isHolding2x = true;
+            savedNormalRate = audioPlayer.playbackRate || 1.0;
+            audioPlayer.playbackRate = 2.0;
+            if (speedBadge) speedBadge.classList.add('show');
+            if (navigator.vibrate) navigator.vibrate(25);
+        }
+
+        function endHold2x() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            if (isHolding2x) {
+                isHolding2x = false;
+                audioPlayer.playbackRate = savedNormalRate;
+                if (speedBadge) speedBadge.classList.remove('show');
+            }
+        }
+
+        stage.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            isHolding2x = false;
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(startHold2x, 340);
+        });
+
+        stage.addEventListener('pointermove', (e) => {
+            if (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+            }
+        });
+
+        stage.addEventListener('pointerup', (e) => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            if (isHolding2x) {
+                endHold2x();
+                lastTapTime = 0;
+                return;
+            }
+            if (Math.abs(e.clientX - startX) > 14 || Math.abs(e.clientY - startY) > 14) return;
+
+            const now = Date.now();
+            if (now - lastTapTime < 300) {
+                lastTapTime = 0;
+                togglePlay();
+            } else {
+                lastTapTime = now;
+            }
+        });
+
+        stage.addEventListener('pointercancel', endHold2x);
+        stage.addEventListener('pointerleave', endHold2x);
+        stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+        /* 5-Band EQ + Bass Boost Engine & Classic Smooth Wave Visualizer */
     let audioCtx = null, audioSourceNode = null, bassFilterNode = null, eqFilters = [];
 
     function initWebAudioEngine() {
@@ -3824,11 +4210,12 @@
     }
 
     /* Playback Speed */
+    const speedHeaderSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>`;
     function openSpeedModal() { requestAnimationFrame(() => document.getElementById('speedModalDrawer').classList.add('open')); }
     function closeSpeedModal() { document.getElementById('speedModalDrawer').classList.remove('open'); }
     function setPlaybackSpeed(rate) {
         audioPlayer.playbackRate = rate;
-        document.getElementById('speedModalTitle').innerText = `⚡ Playback Speed (${rate}x)`;
+        document.getElementById('speedModalTitle').innerHTML = `${speedHeaderSvg} <span>Playback Speed (${rate}x)</span>`;
         document.querySelectorAll('#speedModalDrawer .sleep-preset-btn').forEach(btn => {
             btn.classList.toggle('selected', parseFloat(btn.innerText) === rate);
         });
@@ -3861,9 +4248,8 @@
         if (bassFilterNode) bassFilterNode.gain.value = dbVal;
         document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
     }
-        /* =========================================================================
-       COMPACT-HEIGHT, MULTI-ZOOM & 60FPS SMOOTH PLAYHEAD WAVEFORM CUTTER
-       ========================================================================= */
+
+    /* Compact-Height Multi-Zoom & 60FPS Smooth Playhead Waveform Ringtone Cutter */
     let wfDecodedBuffer = null, wfStartRatio = 0.05, wfEndRatio = 0.35, wfDragging = null;
     let isCutterPreviewMode = false;
     let wfZoomLevel = 1.6;
@@ -3958,7 +4344,6 @@
         if (ph) ph.style.display = 'none';
     }
 
-    /* 60FPS Smooth Playhead Animation Loop */
     function startCutterSmoothLoop() {
         cancelAnimationFrame(cutterSmoothRafId);
         function tickPlayhead() {
@@ -3999,12 +4384,7 @@
         }
         cutterSmoothRafId = requestAnimationFrame(tickPlayhead);
     }
-
-    function updateCutterLivePlayhead() {
-        // Handled smoothly at 60FPS by startCutterSmoothLoop()
-    }
-
-    function nudgeCutterTime(which, deltaSec) {
+        function nudgeCutterTime(which, deltaSec) {
         if (!wfDecodedBuffer) return;
         const dur = wfDecodedBuffer.duration;
         const stepRatio = deltaSec / Math.max(dur, 1);
@@ -4036,7 +4416,6 @@
         const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#34d399';
         const dur = wfDecodedBuffer.duration;
 
-        // Dynamic Time Grid Lines (15s when zoomed out, 1s when zoomed in)
         const pxPerSec = totalW / Math.max(dur, 1);
         const niceSteps = [1, 2, 5, 10, 15, 30, 60];
         let stepSec = 15;
@@ -4057,7 +4436,6 @@
             ctx.fillText(`${m}:${s < 10 ? '0' + s : s}`, x, 15);
         }
 
-        // Compact Waveform Height (Centered vertically, never hits top or bottom)
         const raw = wfDecodedBuffer.getChannelData(0);
         const midY = 22 + (h - 22) / 2;
         const maxWaveHeight = (h - 22) * 0.24;
@@ -4194,9 +4572,7 @@
         }
     }
 
-    /* =========================================================================
-       COMPACT HALF-SHEET SONG TAG EDITOR
-       ========================================================================= */
+    /* Compact Half-Sheet Song Tag Editor */
     let editingTagTrackIndex = -1;
     let tempTagCoverDataUrl = null;
 
@@ -4230,7 +4606,7 @@
         const img = document.getElementById('tagCoverImg');
         const ph = document.getElementById('tagCoverPlaceholder');
         if (dataUrl) { img.src = dataUrl; img.style.display = 'block'; ph.style.display = 'none'; }
-        else { img.style.display = 'none'; ph.style.display = 'block'; }
+        else { img.style.display = 'none'; ph.style.display = 'flex'; }
     }
 
     function removeTagCover() { tempTagCoverDataUrl = null; updateTagCoverPreviewUI(null); }
@@ -4299,3 +4675,5 @@
 
 </body>
 </html>
+
+        
