@@ -747,7 +747,7 @@
 
         .mode-tooltip.show { opacity: 1; }
 
-        /* Fixed Button Slots (Zero Neighbor Shifting + Classic Round Ripple) */
+                /* Fixed Button Slots (Zero Neighbor Shifting + First-Style Expanding Ring) */
         .ctrl-icon,
         .bottom-actions .icon-btn,
         .top-header .icon-btn,
@@ -759,36 +759,33 @@
             border-radius: 50%;
             position: relative;
             overflow: visible;
+            isolation: isolate;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        /* Classic Round Tap Ring (Strictly Inside Button Coordinates) */
+        /* Hollow Expanding Ring (Like the Very First Touch Ring) */
         .round-tap-circle {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 36px;
-            height: 36px;
-            margin-top: -18px;
-            margin-left: -18px;
+            inset: 4px;
             border-radius: 50%;
-            background: rgba(var(--glow-rgb), 0.28);
-            border: 1.5px solid var(--accent-color);
-            transform: scale(0.35);
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 10px rgba(var(--glow-rgb), 0.65);
+            transform: scale(0.45);
             opacity: 0.95;
             pointer-events: none;
-            z-index: 0;
-            animation: classicRoundRipple 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 1;
+            animation: firstStyleRingExpand 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes classicRoundRipple {
-            0%   { transform: scale(0.35); opacity: 0.95; }
-            100% { transform: scale(1.25); opacity: 0; }
+        @keyframes firstStyleRingExpand {
+            0%   { transform: scale(0.45); opacity: 0.95; }
+            100% { transform: scale(1.35); opacity: 0; }
         }
 
-        /* Play/Pause Outer Ring Round Effect (Outside the white button) */
+        /* Play/Pause Outer Ring Expanding Ring (Outside the white button) */
         .play-ring {
             flex: 0 0 74px;
             width: 74px;
@@ -799,6 +796,7 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            isolation: isolate;
         }
 
         .play-ring::after {
@@ -808,7 +806,7 @@
             border-radius: 50%;
             border: 2px solid var(--accent-color);
             background: transparent;
-            box-shadow: 0 0 16px rgba(var(--glow-rgb), 0.8);
+            box-shadow: 0 0 14px rgba(var(--glow-rgb), 0.75);
             opacity: 0;
             transform: scale(0.95);
             pointer-events: none;
@@ -816,12 +814,12 @@
         }
 
         .play-ring.outer-rippling::after {
-            animation: playOuterRoundWave 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: playOuterRingExpand 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes playOuterRoundWave {
+        @keyframes playOuterRingExpand {
             0%   { transform: scale(0.95); opacity: 0.95; }
-            100% { transform: scale(1.32); opacity: 0; }
+            100% { transform: scale(1.34); opacity: 0; }
         }
 
         .play-circle-btn {
