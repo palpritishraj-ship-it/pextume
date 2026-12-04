@@ -128,29 +128,39 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }
 
-        .theme-switch-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.16);
-            color: var(--accent-color);
-            font-size: 0.74rem;
+        /* Stylish Lofi Text Below Singer Name (Glows in Cover Color when ON) */
+        .lofi-style-text {
+            display: inline-block;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 3px 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-size: 1.02rem;
             font-weight: 700;
-            padding: 5px 14px;
-            border-radius: 20px;
-            letter-spacing: 0.3px;
+            letter-spacing: 1.2px;
+            color: rgba(255, 255, 255, 0.45);
             cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.2s ease;
         }
 
-        /* Positioned cleanly below the Theme badge */
+        .lofi-style-text:active {
+            transform: scale(0.9);
+        }
+
+        .lofi-style-text.active {
+            color: var(--accent-color);
+            text-shadow: 0 0 12px rgba(var(--glow-rgb), 0.95), 0 0 22px var(--accent-color);
+        }
+
+        /* Floating Pill for 2x Hold Speed & Theme Switch Notification */
         .hold-speed-badge {
             position: absolute;
-            top: calc(114px + env(safe-area-inset-top));
+            top: calc(108px + env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%) scale(0.9);
             background: rgba(15, 18, 38, 0.94);
@@ -162,7 +172,7 @@
             font-weight: 800;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
             z-index: 30;
             opacity: 0;
@@ -1476,20 +1486,6 @@
             display: none;
         }
 
-        /* Equalizer CSS */
-        .eq-presets-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
-        .eq-preset-chip {
-            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #e2e8f0; padding: 6px 12px; border-radius: 16px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-        }
-        .eq-preset-chip.active { background: var(--accent-color); color: #090a17; border-color: var(--accent-color); font-weight: 700; }
-        .eq-bands-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; text-align: center; padding: 8px 0; }
-        .eq-band-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        .eq-v-slider { writing-mode: bt-lr; -webkit-appearance: slider-vertical; width: 24px; height: 110px; accent-color: var(--accent-color); cursor: pointer; }
-        .eq-freq-lbl { font-size: 0.68rem; color: #94a3b8; font-weight: 600; }
-        .eq-val-lbl { font-size: 0.7rem; color: var(--accent-color); font-weight: 700; }
-        .bass-boost-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-
         /* Tall Scrollable & Zoomable Waveform Ringtone Cutter */
         .wf-scroll-viewport {
             position: relative;
@@ -1597,7 +1593,6 @@
             z-index: 2;
         }
 
-        /* Red Dot inside Bottom Pin as well */
         .wf-pin-bottom::after {
             content: '';
             width: 11px;
@@ -1964,7 +1959,7 @@
                     <div class="song-title" id="songTitle">No Song Selected</div>
                 </div>
                 <div class="artist-name" id="artistName">Tap + to add songs</div>
-                <div class="theme-switch-btn" id="themeSwitchBadge" onclick="cycleTheme()">Vinyl</div>
+                <button class="lofi-style-text" id="lofiStyleBtn" onclick="toggleLofiMode()" title="Toggle Lofi Mode">Lofi</button>
             </div>
 
             <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Add Songs">
@@ -1974,7 +1969,7 @@
             <input type="file" id="tagCoverInput" accept="image/*">
         </div>
 
-        <!-- YouTube-Style 2x Speed Hold Badge -->
+        <!-- Floating Notification Pill (2x Hold Speed & Theme Switch Toast) -->
         <div class="hold-speed-badge" id="holdSpeedBadge">
             <span>2x</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
@@ -2296,7 +2291,7 @@
     </button>
 </div>
 
-<!-- Theme Page Vertical 6-Icon Pill Menu -->
+<!-- Theme Page Vertical 6-Icon Pill Menu (Theme Button with Dynamic SVG Icon) -->
 <div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
 <div class="floating-icon-box" id="playerMorePillBox">
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
@@ -2311,8 +2306,8 @@
     <button class="f-icon-btn" id="sleepModeBtn" onclick="handlePlayerMoreAction('sleep')" title="Sleep Mode">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M15 4h3l-3 4h3" stroke-width="1.6"/></svg>
     </button>
-    <button class="f-icon-btn" onclick="handlePlayerMoreAction('eq')" title="5-Band Equalizer & Bass Boost">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    <button class="f-icon-btn" id="themeCycleMenuBtn" onclick="cycleTheme()" title="Switch Visual Theme">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('cutter')" title="Custom Ringtone Cutter">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
@@ -2386,41 +2381,6 @@
             <button class="sleep-preset-btn" onclick="setPlaybackSpeed(1.5)">1.5x</button>
             <button class="sleep-preset-btn" onclick="setPlaybackSpeed(1.75)">1.75x</button>
             <button class="sleep-preset-btn" onclick="setPlaybackSpeed(2.0)">2.0x</button>
-        </div>
-    </div>
-</div>
-
-<!-- 5-Band Equalizer & Bass Boost Modal -->
-<div class="drawer-overlay" id="eqModalDrawer" onclick="if(event.target.id==='eqModalDrawer') closeEqModal()">
-    <div class="playlist-drawer">
-        <div class="drawer-header">
-            <h3>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                <span>5-Band Equalizer & Bass</span>
-            </h3>
-            <button class="icon-btn" onclick="closeEqModal()">✕</button>
-        </div>
-        <div class="eq-presets-row">
-            <button class="eq-preset-chip active" onclick="applyEqPreset('normal', this)">Normal</button>
-            <button class="eq-preset-chip" onclick="applyEqPreset('bass', this)">Bass Boost</button>
-            <button class="eq-preset-chip" onclick="applyEqPreset('pop', this)">Pop</button>
-            <button class="eq-preset-chip" onclick="applyEqPreset('rock', this)">Rock</button>
-            <button class="eq-preset-chip" onclick="applyEqPreset('vocal', this)">Vocal</button>
-        </div>
-        <div class="eq-bands-grid">
-            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal0">0dB</span><input type="range" class="eq-v-slider" id="eqBand0" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(0, this.value)"><span class="eq-freq-lbl">60Hz</span></div>
-            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal1">0dB</span><input type="range" class="eq-v-slider" id="eqBand1" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(1, this.value)"><span class="eq-freq-lbl">230Hz</span></div>
-            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal2">0dB</span><input type="range" class="eq-v-slider" id="eqBand2" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(2, this.value)"><span class="eq-freq-lbl">910Hz</span></div>
-            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal3">0dB</span><input type="range" class="eq-v-slider" id="eqBand3" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(3, this.value)"><span class="eq-freq-lbl">3.6kHz</span></div>
-            <div class="eq-band-col"><span class="eq-val-lbl" id="eqVal4">0dB</span><input type="range" class="eq-v-slider" id="eqBand4" min="-12" max="12" step="1" value="0" oninput="onEqBandChange(4, this.value)"><span class="eq-freq-lbl">14kHz</span></div>
-        </div>
-        <div class="bass-boost-row">
-            <span style="font-size:0.82rem; font-weight:700; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                <span>Extra Bass Boost</span>
-            </span>
-            <input type="range" id="bassBoostSlider" min="0" max="15" step="1" value="0" oninput="setExtraBass(this.value)" style="flex:1; accent-color:var(--accent-color);">
-            <span id="bassBoostVal" style="font-size:0.78rem; font-weight:700; color:var(--accent-color); width:38px; text-align:right;">0dB</span>
         </div>
     </div>
 </div>
@@ -2644,7 +2604,6 @@
     const currentTimeEl = document.getElementById('currentTime');
     const totalDurationEl = document.getElementById('totalDuration');
     const favBtn = document.getElementById('favBtn');
-    const themeSwitchBadge = document.getElementById('themeSwitchBadge');
     const playModeBtn = document.getElementById('playModeBtn');
     const playModeIcon = document.getElementById('playModeIcon');
     const modeTooltip = document.getElementById('modeTooltip');
@@ -2661,12 +2620,19 @@
     let playMode = 0;
 
     const themeLabels = ["Vinyl", "Glass", "Wave", "Cassette", "Party"];
-    const themeVectorIcons = [
+    const themePillIcons = [
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="18" x2="6" y2="10"/><line x1="12" y1="18" x2="12" y2="6"/><line x1="18" y1="18" x2="18" y2="12"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="5" y="2" width="14" height="20" rx="2.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="12" cy="15" r="3.5"/></svg>`
+    ];
+    const themeMenuIcons = [
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="6" y1="18" x2="6" y2="10"/><line x1="12" y1="18" x2="12" y2="6"/><line x1="18" y1="18" x2="18" y2="12"/></svg>`,
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>`,
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="12" cy="15" r="3.5"/></svg>`
     ];
     let currentTheme = parseInt(localStorage.getItem('playerPartyThemes')) || 0;
     if (currentTheme >= themeLabels.length) currentTheme = 0;
@@ -2713,12 +2679,35 @@
             const box = document.getElementById(`themeBox${i}`);
             if (box) box.style.display = (currentTheme === i) ? 'flex' : 'none';
         }
-        themeSwitchBadge.innerHTML = `${themeVectorIcons[currentTheme]} <span>${themeLabels[currentTheme]}</span>`;
+        const menuThemeBtn = document.getElementById('themeCycleMenuBtn');
+        if (menuThemeBtn) {
+            menuThemeBtn.innerHTML = themeMenuIcons[currentTheme];
+            menuThemeBtn.title = `Theme: ${themeLabels[currentTheme]} (Tap to Switch)`;
+        }
         localStorage.setItem('playerPartyThemes', currentTheme);
     }
     applyVisualTheme();
 
-    function cycleTheme() { currentTheme = (currentTheme + 1) % themeLabels.length; applyVisualTheme(); }
+    let themeBadgeHideTimer = null;
+
+    function showThemeSwitchPill(themeIdx) {
+        const badge = document.getElementById('holdSpeedBadge');
+        if (!badge) return;
+        badge.innerHTML = `${themePillIcons[themeIdx]} <span>${themeLabels[themeIdx]}</span>`;
+        badge.classList.add('show');
+        clearTimeout(themeBadgeHideTimer);
+        themeBadgeHideTimer = setTimeout(() => {
+            if (!badge.dataset.holding2x) {
+                badge.classList.remove('show');
+            }
+        }, 1200);
+    }
+
+    function cycleTheme() {
+        currentTheme = (currentTheme + 1) % themeLabels.length;
+        applyVisualTheme();
+        showThemeSwitchPill(currentTheme);
+    }
 
     function setSongTitle(text) {
         songTitle.classList.remove('scrolling');
@@ -4163,10 +4152,15 @@
 
         function startHold2x() {
             if (tracks.length === 0 || audioPlayer.paused) return;
+            clearTimeout(themeBadgeHideTimer);
             isHolding2x = true;
             savedNormalRate = audioPlayer.playbackRate || 1.0;
             audioPlayer.playbackRate = 2.0;
-            if (speedBadge) speedBadge.classList.add('show');
+            if (speedBadge) {
+                speedBadge.dataset.holding2x = "1";
+                speedBadge.innerHTML = `<span>2x</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>`;
+                speedBadge.classList.add('show');
+            }
             if (navigator.vibrate) navigator.vibrate(25);
         }
 
@@ -4176,7 +4170,10 @@
             if (isHolding2x) {
                 isHolding2x = false;
                 audioPlayer.playbackRate = savedNormalRate;
-                if (speedBadge) speedBadge.classList.remove('show');
+                if (speedBadge) {
+                    delete speedBadge.dataset.holding2x;
+                    speedBadge.classList.remove('show');
+                }
             }
         }
 
@@ -4219,8 +4216,24 @@
         stage.addEventListener('pointerleave', endHold2x);
         stage.addEventListener('contextmenu', (e) => e.preventDefault());
     })();
-        /* 5-Band EQ + Bass Boost Engine & Classic Smooth Wave Visualizer */
-    let audioCtx = null, audioSourceNode = null, bassFilterNode = null, eqFilters = [];
+        /* Original-Voice 1-Tap Lofi Audio Engine (1.0x Speed + Soft Reverb + Warm Tone) */
+    let audioCtx = null, audioSourceNode = null, bassFilterNode = null;
+    let lofiLowpassNode = null, lofiDryGain = null, lofiWetGain = null, lofiConvolver = null;
+    let isLofiModeActive = false;
+
+    function buildSoftLofiImpulse(ctx, durationSec = 1.8, decay = 2.6) {
+        const rate = ctx.sampleRate;
+        const length = Math.floor(rate * durationSec);
+        const impulse = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+                const env = Math.pow(1 - i / length, decay);
+                data[i] = (Math.random() * 2 - 1) * env * 0.65;
+            }
+        }
+        return impulse;
+    }
 
     function initWebAudioEngine() {
         if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
@@ -4228,19 +4241,62 @@
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContextClass();
             audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
-            const freqs = [60, 230, 910, 3600, 14000];
-            eqFilters = freqs.map((f) => {
-                const filter = audioCtx.createBiquadFilter();
-                filter.type = 'peaking'; filter.frequency.value = f; filter.Q.value = 1.1; filter.gain.value = 0;
-                return filter;
-            });
+
             bassFilterNode = audioCtx.createBiquadFilter();
-            bassFilterNode.type = 'lowshelf'; bassFilterNode.frequency.value = 110; bassFilterNode.gain.value = 0;
-            let prevNode = audioSourceNode;
-            eqFilters.forEach(f => { prevNode.connect(f); prevNode = f; });
-            prevNode.connect(bassFilterNode);
-            bassFilterNode.connect(audioCtx.destination);
+            bassFilterNode.type = 'lowshelf';
+            bassFilterNode.frequency.value = 110;
+            bassFilterNode.gain.value = 0;
+
+            lofiLowpassNode = audioCtx.createBiquadFilter();
+            lofiLowpassNode.type = 'lowpass';
+            lofiLowpassNode.frequency.value = 20000;
+            lofiLowpassNode.Q.value = 0.7;
+
+            lofiConvolver = audioCtx.createConvolver();
+            lofiConvolver.buffer = buildSoftLofiImpulse(audioCtx, 1.8, 2.6);
+
+            lofiDryGain = audioCtx.createGain();
+            lofiDryGain.gain.value = 1.0;
+
+            lofiWetGain = audioCtx.createGain();
+            lofiWetGain.gain.value = 0.0;
+
+            audioSourceNode.connect(bassFilterNode);
+            bassFilterNode.connect(lofiLowpassNode);
+
+            lofiLowpassNode.connect(lofiDryGain);
+            lofiDryGain.connect(audioCtx.destination);
+
+            lofiLowpassNode.connect(lofiConvolver);
+            lofiConvolver.connect(lofiWetGain);
+            lofiWetGain.connect(audioCtx.destination);
         } catch (e) {}
+    }
+
+    function toggleLofiMode() {
+        initWebAudioEngine();
+        isLofiModeActive = !isLofiModeActive;
+        const lofiTextBtn = document.getElementById('lofiStyleBtn');
+
+        audioPlayer.preservesPitch = true;
+        audioPlayer.mozPreservesPitch = true;
+        audioPlayer.webkitPreservesPitch = true;
+
+        if (isLofiModeActive) {
+            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(5200, audioCtx.currentTime, 0.08);
+            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(0.86, audioCtx.currentTime, 0.08);
+            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.36, audioCtx.currentTime, 0.08);
+            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(4, audioCtx.currentTime, 0.08);
+            if (lofiTextBtn) lofiTextBtn.classList.add('active');
+            showStatusNotification("Lofi Mode ON");
+        } else {
+            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(20000, audioCtx.currentTime, 0.08);
+            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.08);
+            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.08);
+            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+            if (lofiTextBtn) lofiTextBtn.classList.remove('active');
+            showStatusNotification("Lofi Mode OFF");
+        }
     }
 
     function updateVisualizerAnimation(active) {
@@ -4289,7 +4345,6 @@
         } else if (action === 'tag') openTagEditor(currentIndex);
         else if (action === 'speed') openSpeedModal();
         else if (action === 'sleep') openSleepModal();
-        else if (action === 'eq') openEqModal();
         else if (action === 'cutter') openCutterModal();
     }
 
@@ -4304,33 +4359,6 @@
             btn.classList.toggle('selected', parseFloat(btn.innerText) === rate);
         });
         showStatusNotification(`Speed: ${rate}x`);
-    }
-
-    /* 5-Band Equalizer & Bass Boost */
-    const eqPresetsMap = {
-        normal: [0, 0, 0, 0, 0], bass: [8, 5, 0, 1, 2],
-        pop: [-1, 3, 5, 3, -1], rock: [5, 3, -1, 4, 6], vocal: [-2, 1, 5, 4, 1]
-    };
-    function openEqModal() { initWebAudioEngine(); requestAnimationFrame(() => document.getElementById('eqModalDrawer').classList.add('open')); }
-    function closeEqModal() { document.getElementById('eqModalDrawer').classList.remove('open'); }
-    function onEqBandChange(bandIdx, val) {
-        initWebAudioEngine();
-        const dbVal = parseFloat(val);
-        if (eqFilters[bandIdx]) eqFilters[bandIdx].gain.value = dbVal;
-        document.getElementById(`eqVal${bandIdx}`).innerText = `${dbVal > 0 ? '+' : ''}${dbVal}dB`;
-    }
-    function applyEqPreset(presetName, btnEl) {
-        initWebAudioEngine();
-        document.querySelectorAll('.eq-preset-chip').forEach(c => c.classList.remove('active'));
-        if (btnEl) btnEl.classList.add('active');
-        const gains = eqPresetsMap[presetName] || [0, 0, 0, 0, 0];
-        gains.forEach((g, idx) => { const s = document.getElementById(`eqBand${idx}`); if (s) s.value = g; onEqBandChange(idx, g); });
-    }
-    function setExtraBass(val) {
-        initWebAudioEngine();
-        const dbVal = parseFloat(val);
-        if (bassFilterNode) bassFilterNode.gain.value = dbVal;
-        document.getElementById('bassBoostVal').innerText = `${dbVal}dB`;
     }
 
     /* Compact-Height Multi-Zoom & 60FPS Smooth Playhead Waveform Ringtone Cutter */
