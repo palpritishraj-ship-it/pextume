@@ -147,12 +147,13 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
+        /* Positioned cleanly below the Theme badge */
         .hold-speed-badge {
             position: absolute;
-            top: calc(74px + env(safe-area-inset-top));
+            top: calc(114px + env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%) scale(0.9);
-            background: rgba(15, 18, 38, 0.92);
+            background: rgba(15, 18, 38, 0.94);
             border: 1.5px solid var(--accent-color);
             color: #ffffff;
             padding: 5px 14px;
@@ -715,11 +716,9 @@
             border: none;
             color: #e2e8f0;
             cursor: pointer;
-            padding: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
             user-select: none;
         }
 
@@ -742,6 +741,30 @@
 
         .mode-tooltip.show { opacity: 1; }
 
+        /* Isolated Tactile Button Animation (Zero Neighbor Shifting) */
+        .ctrl-icon,
+        .bottom-actions .icon-btn,
+        .top-header .icon-btn,
+        .mini-controls .icon-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50%;
+            position: relative;
+            overflow: visible;
+            flex-shrink: 0;
+            contain: layout style;
+            will-change: transform;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+        }
+
+        .ctrl-icon:active,
+        .bottom-actions .icon-btn:active,
+        .top-header .icon-btn:active,
+        .mini-controls .icon-btn:active {
+            transform: scale(0.84);
+        }
+
         .play-ring {
             width: 74px;
             height: 74px;
@@ -751,7 +774,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+            contain: layout style;
         }
 
         .play-circle-btn {
@@ -767,13 +790,16 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            flex-shrink: 0;
+            contain: layout style;
+            will-change: transform;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
             user-select: none;
         }
 
         .play-circle-btn:active {
-            transform: scale(0.86);
+            transform: scale(0.88);
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
         }
 
@@ -787,57 +813,40 @@
         .fav-active { color: #f43f5e !important; }
         .sleep-active { color: var(--accent-color) !important; }
 
-        /* Tactile Button Press Bounce & Theme-Colored Ripple Animation */
-        .ctrl-icon,
-        .bottom-actions .icon-btn,
-        .top-header .icon-btn,
-        .mini-controls .icon-btn {
-            position: relative;
-            overflow: visible;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, opacity 0.2s ease;
-        }
-
-        .ctrl-icon:active,
-        .bottom-actions .icon-btn:active,
-        .top-header .icon-btn:active,
-        .mini-controls .icon-btn:active {
-            transform: scale(0.82);
-        }
-
         .btn-tap-ripple {
             position: absolute;
-            top: 50%;
-            left: 50%;
+            inset: 0;
+            margin: auto;
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(var(--glow-rgb), 0.15) 70%, transparent 100%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, rgba(var(--glow-rgb), 0.12) 70%, transparent 100%);
             border: 1.5px solid var(--accent-color);
-            transform: translate(-50%, -50%) scale(0.35);
-            opacity: 0.95;
+            transform: scale(0.4);
+            opacity: 0.9;
             pointer-events: none;
-            z-index: 2;
-            animation: controlRippleBurst 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 1;
+            animation: controlRippleBurst 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .play-circle-btn .btn-tap-ripple {
-            width: 66px;
-            height: 66px;
+            width: 58px;
+            height: 58px;
             border-width: 2px;
         }
 
         @keyframes controlRippleBurst {
-            0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
-            100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+            0%   { transform: scale(0.4); opacity: 0.9; }
+            100% { transform: scale(1.38); opacity: 0; }
         }
 
         .btn-icon-pop svg {
-            animation: iconSpringPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: iconSpringPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         @keyframes iconSpringPop {
-            0%   { transform: scale(0.75); }
-            55%  { transform: scale(1.22); }
+            0%   { transform: scale(0.78); }
+            55%  { transform: scale(1.18); }
             100% { transform: scale(1); }
         }
 
@@ -1271,7 +1280,6 @@
         }
 
         .mini-controls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-        .mini-controls .icon-btn { padding: 5px; }
 
         /* Live Wave Animation */
         .row-wave-indicator {
@@ -1589,12 +1597,13 @@
             z-index: 2;
         }
 
+        /* Red Dot inside Bottom Pin as well */
         .wf-pin-bottom::after {
             content: '';
             width: 11px;
             height: 11px;
             border-radius: 50%;
-            background: #64748b;
+            background: #ef4444;
         }
 
         .wf-meta-info {
@@ -1640,7 +1649,7 @@
         .wf-nudge-btns { display: flex; gap: 6px; }
         .wf-nudge-btn {
             background: rgba(255, 255, 255, 0.14);
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #ffffff;
             width: 26px;
             height: 26px;
@@ -1653,14 +1662,59 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 6px;
             flex-shrink: 0;
         }
 
+        .wf-replay-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 9px 11px;
+            border-radius: 12px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .wf-replay-btn:active {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .wf-center-transport {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .wf-skip-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .wf-skip-btn:active {
+            background: var(--accent-color);
+            color: #090a17;
+        }
+
         .cutter-play-ring {
-            width: 64px;
-            height: 56px;
-            border-radius: 18px;
+            width: 58px;
+            height: 52px;
+            border-radius: 16px;
             background: rgba(255, 255, 255, 0.12);
             display: flex;
             align-items: center;
@@ -1669,9 +1723,9 @@
         }
 
         .cutter-play-sq-btn {
-            width: 52px;
-            height: 44px;
-            border-radius: 14px;
+            width: 48px;
+            height: 42px;
+            border-radius: 13px;
             background: #ffffff;
             color: #0f1021;
             border: none;
@@ -1686,17 +1740,16 @@
         .wf-zoom-pair {
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex: 1;
-            justify-content: flex-end;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
         .wf-zoom-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.22);
             color: #ffffff;
             display: flex;
             align-items: center;
@@ -2419,7 +2472,7 @@
                     <div class="wf-handle-line"></div>
                 </div>
 
-                <!-- End White Drop Handle -->
+                <!-- End Red Drop Handle -->
                 <div class="wf-handle" id="wfEndHandle" style="left:85%;">
                     <div class="wf-handle-line"></div>
                     <div class="wf-pin-bottom"></div>
@@ -2449,27 +2502,35 @@
             </div>
         </div>
 
-        <!-- Bottom Controls: Replay | Rounded-Square Play/Pause | Zoom + & - -->
+        <!-- Bottom Controls: Replay (White Outline) | Skip Back | Play/Pause | Skip Forward | Zoom + & - -->
         <div class="wf-bottom-controls">
-            <div style="flex:1; display:flex;">
-                <button class="bulk-btn" style="padding:10px 14px; display:inline-flex; align-items:center; gap:5px;" onclick="restartCutterClip()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    <span>Replay</span>
-                </button>
-            </div>
+            <button class="wf-replay-btn" onclick="restartCutterClip()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Replay</span>
+            </button>
 
-            <div class="cutter-play-ring">
-                <button class="cutter-play-sq-btn" id="cutterPlayPauseBtn" onclick="toggleCutterPlayPause()">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <div class="wf-center-transport">
+                <button class="wf-skip-btn" onclick="skipCutterPreview(-5)" title="Skip Back 5s">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+                </button>
+
+                <div class="cutter-play-ring">
+                    <button class="cutter-play-sq-btn" id="cutterPlayPauseBtn" onclick="toggleCutterPlayPause()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                </div>
+
+                <button class="wf-skip-btn" onclick="skipCutterPreview(5)" title="Skip Forward 5s">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
                 </button>
             </div>
 
             <div class="wf-zoom-pair">
                 <button class="wf-zoom-btn" onclick="zoomCutterWaveform(1.35)" title="Zoom In">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                 </button>
                 <button class="wf-zoom-btn" onclick="zoomCutterWaveform(0.74)" title="Zoom Out">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                 </button>
             </div>
         </div>
@@ -2605,7 +2666,7 @@
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="18" x2="6" y2="10"/><line x1="12" y1="18" x2="12" y2="6"/><line x1="18" y1="18" x2="18" y2="12"/></svg>`,
         `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>`,
-        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="5" y="2" width="14" height="20" rx="2.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="12" cy="15" r="3.5"/></svg>`
     ];
     let currentTheme = parseInt(localStorage.getItem('playerPartyThemes')) || 0;
     if (currentTheme >= themeLabels.length) currentTheme = 0;
@@ -2928,6 +2989,7 @@
         applyCoverThemeColor(current.cover);
         updateFavUI();
         updateMediaSession();
+        precacheCurrentShareFile(index);
         saveLastPlaybackState(current.id, resumeTime);
 
         if (resumeTime > 0) {
@@ -3069,25 +3131,25 @@
     }
 
     let prevTapTimer = null, nextTapTimer = null;
-    let holdSeekTimer = null, holdSeekInterval = null, isHoldSeeking = false, ignoreNextBtnClick = false;
+    let holdSeekTimer = null, holdSeekInterval = null, isHoldSeeking = false, ignoreNextBtnClick = false, holdSeekTargetTime = 0;
 
     function performContinuousSeekStep(stepSec) {
         if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) return;
-        const targetTime = Math.min(audioPlayer.duration, Math.max(0, audioPlayer.currentTime + stepSec));
-        audioPlayer.currentTime = targetTime;
-        updateSeekBarFill((targetTime / audioPlayer.duration) * 100);
-        currentTimeEl.innerText = formatTime(targetTime);
-        if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, targetTime);
+        holdSeekTargetTime = Math.min(audioPlayer.duration, Math.max(0, holdSeekTargetTime + stepSec));
+        audioPlayer.currentTime = holdSeekTargetTime;
+        updateSeekBarFill((holdSeekTargetTime / audioPlayer.duration) * 100);
+        currentTimeEl.innerText = formatTime(holdSeekTargetTime);
+        if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, holdSeekTargetTime);
 
         const leftBox = document.getElementById('ytSeekLeft');
         const rightBox = document.getElementById('ytSeekRight');
         if (stepSec > 0) {
             leftBox.classList.remove('show', 'anim-go');
-            document.getElementById('ytSeekRightText').innerText = `${formatTime(targetTime)}`;
+            document.getElementById('ytSeekRightText').innerText = formatTime(holdSeekTargetTime);
             rightBox.classList.add('show', 'anim-go');
         } else {
             rightBox.classList.remove('show', 'anim-go');
-            document.getElementById('ytSeekLeftText').innerText = `${formatTime(targetTime)}`;
+            document.getElementById('ytSeekLeftText').innerText = formatTime(holdSeekTargetTime);
             leftBox.classList.add('show', 'anim-go');
         }
     }
@@ -3108,7 +3170,7 @@
                 setTimeout(() => {
                     document.getElementById('ytSeekLeft').classList.remove('show', 'anim-go');
                     document.getElementById('ytSeekRight').classList.remove('show', 'anim-go');
-                }, 350);
+                }, 380);
             }
         };
 
@@ -3123,10 +3185,11 @@
                 clearTimeout(prevTapTimer); prevTapTimer = null;
                 clearTimeout(nextTapTimer); nextTapTimer = null;
                 isHoldSeeking = true;
+                holdSeekTargetTime = audioPlayer.currentTime || 0;
                 if (navigator.vibrate) navigator.vibrate(25);
                 performContinuousSeekStep(stepSec);
-                holdSeekInterval = setInterval(() => performContinuousSeekStep(stepSec), 170);
-            }, 320);
+                holdSeekInterval = setInterval(() => performContinuousSeekStep(stepSec), 150);
+            }, 300);
         });
 
         btn.addEventListener('pointerup', stopHoldSeek);
@@ -3135,8 +3198,8 @@
         btn.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
-    bindHoldSeekButton('prevCtrlBtn', -4);
-    bindHoldSeekButton('nextCtrlBtn', 4);
+    bindHoldSeekButton('prevCtrlBtn', -5);
+    bindHoldSeekButton('nextCtrlBtn', 5);
 
     function handlePrevTap() {
         if (tracks.length === 0 || ignoreNextBtnClick || isHoldSeeking) return;
@@ -3179,37 +3242,66 @@
             nextTrack();
         }
     });
-        async function shareTrackByIndex(idx) {
+        let cachedShareTrackId = null;
+    let cachedShareFileObj = null;
+
+    async function precacheCurrentShareFile(idx) {
+        if (tracks.length === 0 || idx < 0 || idx >= tracks.length || !db) return;
+        const target = tracks[idx];
+        if (cachedShareTrackId === target.id && cachedShareFileObj) return;
+        try {
+            const record = await new Promise((resolve) => {
+                const req = db.transaction("songs", "readonly").objectStore("songs").get(target.id);
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = () => resolve(null);
+            });
+            if (record && (record.audioData || record.file)) {
+                const mimeType = record.mimeType || 'audio/mpeg';
+                const ext = mimeType.includes('wav') ? 'wav' : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('m4a') || mimeType.includes('mp4') ? 'm4a' : 'mp3'));
+                const safeName = `${target.name.replace(/[\\/:*?"<>|]/g, '_')}.${ext}`;
+                cachedShareFileObj = new File([record.audioData || record.file], safeName, { type: mimeType });
+                cachedShareTrackId = target.id;
+            }
+        } catch (e) {}
+    }
+
+    async function shareTrackByIndex(idx) {
         if (tracks.length === 0 || idx < 0 || idx >= tracks.length || !db) {
             showStatusNotification("No song to share", true);
             return;
         }
         const target = tracks[idx];
-        showStatusNotification("Preparing song to share...");
         try {
-            const record = await new Promise((resolve, reject) => {
-                const req = db.transaction("songs", "readonly").objectStore("songs").get(target.id);
-                req.onsuccess = (e) => resolve(e.target.result);
-                req.onerror = () => reject();
-            });
-            if (!record || (!record.audioData && !record.file)) { showStatusNotification("Audio file not found", true); return; }
+            let audioFile = (cachedShareTrackId === target.id && cachedShareFileObj) ? cachedShareFileObj : null;
 
-            const mimeType = record.mimeType || 'audio/mpeg';
-            const ext = mimeType.includes('wav') ? 'wav' : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('m4a') || mimeType.includes('mp4') ? 'm4a' : 'mp3'));
-            const safeName = `${target.name.replace(/[\\/:*?"<>|]/g, '_')}.${ext}`;
-            const audioFile = new File([record.audioData || record.file], safeName, { type: mimeType });
+            if (!audioFile) {
+                const record = await new Promise((resolve, reject) => {
+                    const req = db.transaction("songs", "readonly").objectStore("songs").get(target.id);
+                    req.onsuccess = (e) => resolve(e.target.result);
+                    req.onerror = () => reject();
+                });
+                if (!record || (!record.audioData && !record.file)) { showStatusNotification("Audio file not found", true); return; }
+                const mimeType = record.mimeType || 'audio/mpeg';
+                const ext = mimeType.includes('wav') ? 'wav' : (mimeType.includes('ogg') ? 'ogg' : (mimeType.includes('m4a') || mimeType.includes('mp4') ? 'm4a' : 'mp3'));
+                const safeName = `${target.name.replace(/[\\/:*?"<>|]/g, '_')}.${ext}`;
+                audioFile = new File([record.audioData || record.file], safeName, { type: mimeType });
+                cachedShareTrackId = target.id;
+                cachedShareFileObj = audioFile;
+            }
 
             if (navigator.canShare && navigator.canShare({ files: [audioFile] })) {
                 await navigator.share({ files: [audioFile], title: target.name, text: `${target.name} - ${target.artist}` });
             } else if (navigator.share) {
                 await navigator.share({ title: target.name, text: `Listening to "${target.name}" by ${target.artist}` });
-            } else showStatusNotification("Sharing not supported", true);
+            } else {
+                showStatusNotification("Sharing not supported", true);
+            }
         } catch (err) {
             if (err && err.name !== 'AbortError') showStatusNotification("Could not share song", true);
         }
     }
 
-    /* Universal Tactile Tap Ripple & Spring Animation for Control Buttons */
+    /* Isolated Tactile Tap Ripple & Spring Animation */
     (function enableControlButtonAnimations() {
         const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
 
@@ -3223,19 +3315,11 @@
             const ripple = document.createElement('span');
             ripple.className = 'btn-tap-ripple';
             btn.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 480);
+            setTimeout(() => ripple.remove(), 460);
 
             btn.classList.remove('btn-icon-pop');
             void btn.offsetWidth;
             btn.classList.add('btn-icon-pop');
-
-            if (btn.id === 'playPauseBtn') {
-                const ring = btn.closest('.play-ring');
-                if (ring) {
-                    ring.style.transform = 'scale(0.92)';
-                    setTimeout(() => { ring.style.transform = 'scale(1)'; }, 180);
-                }
-            }
         }, { passive: true });
     })();
 
@@ -4335,6 +4419,27 @@
         syncCutterPlayButton(true);
     }
 
+    function skipCutterPreview(deltaSec) {
+        if (!wfDecodedBuffer) return;
+        const dur = wfDecodedBuffer.duration;
+        const sSec = wfStartRatio * dur;
+        const eSec = wfEndRatio * dur;
+        let basePos = (audioPlayer.currentTime >= sSec && audioPlayer.currentTime <= eSec) ? audioPlayer.currentTime : sSec;
+        const nextPos = Math.min(eSec - 0.1, Math.max(sSec, basePos + deltaSec));
+        audioPlayer.currentTime = nextPos;
+
+        const ph = document.getElementById('wfPlayhead');
+        if (ph) {
+            ph.style.display = 'block';
+            ph.style.left = `${(nextPos / Math.max(dur, 1)) * 100}%`;
+        }
+        if (!isPlaying) {
+            isCutterPreviewMode = true;
+            playTrack();
+            syncCutterPlayButton(true);
+        }
+    }
+
     function stopCutterClip() {
         isCutterPreviewMode = false;
         cancelAnimationFrame(cutterSmoothRafId);
@@ -4675,5 +4780,3 @@
 
 </body>
 </html>
-
-        
