@@ -2680,31 +2680,23 @@
         }
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
-            const outputs = devices.filter(d => d.kind === 'audiooutput');
-            const btKeywords = /(bluetooth|bt|aavante|boat|jbl|sony|bose|airpods|buds|neckband|headset|headphone|tws|soundbar|speaker|carvaan|marshall|oneplus|realme|anker|soundcore)/i;
+            const outputs = devices.filter(d => d.kind === 'audiooutput' && d.label && d.label.trim() !== '');
+            const btKeywords = /(bluetooth|aavante|boat|jbl|sony|bose|airpods|buds|neckband|headset|headphone|tws|soundbar|carvaan|marshall|oneplus|realme|anker|soundcore)/i;
+            const phoneBuiltInKeywords = /(speaker|earpiece|built-in|internal|wired|usb|receiver|phone)/i;
 
-            const matchedBt = outputs.find(d => d.label && btKeywords.test(d.label));
+            const matchedBt = outputs.find(d => btKeywords.test(d.label) && !phoneBuiltInKeywords.test(d.label));
             if (matchedBt) {
                 applyOutputDeviceUI(matchedBt.label.trim(), true);
                 return;
             }
 
-            const nonDefaultLabeled = outputs.find(d =>
-                d.label &&
+            const externalBtDevice = outputs.find(d =>
                 d.deviceId !== 'default' &&
                 d.deviceId !== 'communications' &&
-                !/speaker|earpiece|built-in|internal|wired|usb/i.test(d.label)
+                !phoneBuiltInKeywords.test(d.label)
             );
-            if (nonDefaultLabeled) {
-                applyOutputDeviceUI(nonDefaultLabeled.label.trim(), true);
-                return;
-            }
-
-            const hasUnlabeledBt = outputs.some(d =>
-                !d.label && d.deviceId !== 'default' && d.deviceId !== 'communications'
-            );
-            if (hasUnlabeledBt) {
-                applyOutputDeviceUI("Bluetooth Audio", true);
+            if (externalBtDevice) {
+                applyOutputDeviceUI(externalBtDevice.label.trim(), true);
                 return;
             }
 
