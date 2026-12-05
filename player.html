@@ -2673,30 +2673,43 @@
         }
     }
 
-    async function detectConnectedBluetoothAudio() {
+     async function detectConnectedBluetoothAudio() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
             applyOutputDeviceUI("", false);
             return;
         }
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
-            const outputs = devices.filter(d => d.kind === 'audiooutput' && d.label && d.label.trim() !== '');
-            const btKeywords = /(bluetooth|aavante|boat|jbl|sony|bose|airpods|buds|neckband|headset|headphone|tws|soundbar|carvaan|marshall|oneplus|realme|anker|soundcore)/i;
-            const phoneBuiltInKeywords = /(speaker|earpiece|built-in|internal|wired|usb|receiver|phone)/i;
+            const outputs = devices.filter(d => d.kind === 'audiooutput');
+            const btKeywords = /(bluetooth|aavante|boat|jbl|sony|bose|airpods|buds|neckband|headset|headphone|tws|soundbar|carvaan|marshall|oneplus|realme|anker|soundcore|bt)/i;
+            const phoneBuiltInKeywords = /^(default|communications|speaker|earpiece|built-in speaker|built-in earpiece|phone|internal)$/i;
 
-            const matchedBt = outputs.find(d => btKeywords.test(d.label) && !phoneBuiltInKeywords.test(d.label));
-            if (matchedBt) {
-                applyOutputDeviceUI(matchedBt.label.trim(), true);
+            const namedBt = outputs.find(d => d.label && btKeywords.test(d.label));
+            if (namedBt) {
+                applyOutputDeviceUI(namedBt.label.trim(), true);
                 return;
             }
 
-            const externalBtDevice = outputs.find(d =>
+            const namedExternal = outputs.find(d =>
+                d.label &&
+                d.label.trim() !== '' &&
+                !phoneBuiltInKeywords.test(d.label.trim()) &&
+                !/speaker|earpiece|built-in|internal|wired|usb/i.test(d.label)
+            );
+            if (namedExternal) {
+                applyOutputDeviceUI(namedExternal.label.trim(), true);
+                return;
+            }
+
+            const extraOutputId = outputs.find(d =>
+                d.deviceId &&
                 d.deviceId !== 'default' &&
                 d.deviceId !== 'communications' &&
-                !phoneBuiltInKeywords.test(d.label)
+                !phoneBuiltInKeywords.test(d.deviceId)
             );
-            if (externalBtDevice) {
-                applyOutputDeviceUI(externalBtDevice.label.trim(), true);
+            if (extraOutputId) {
+                const labelText = (extraOutputId.label && extraOutputId.label.trim()) ? extraOutputId.label.trim() : "Bluetooth Device";
+                applyOutputDeviceUI(labelText, true);
                 return;
             }
 
