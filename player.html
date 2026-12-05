@@ -128,29 +128,32 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
-        /* Stylish Lofi Text Below Singer Name (Glows in Cover Color when ON) */
-        .lofi-style-text {
-            display: inline-block;
+        /* Clean White Bluetooth Icon Below Singer Name (Shows Only When BT Connected) */
+        .bt-header-icon-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
             background: transparent;
             border: none;
             outline: none;
-            padding: 3px 10px;
-            font-family: Georgia, "Times New Roman", serif;
-            font-style: italic;
-            font-size: 1.02rem;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            color: rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            padding: 4px;
+            margin: 0 auto;
             cursor: pointer;
-            transition: color 0.3s ease, text-shadow 0.3s ease;
+            opacity: 0.92;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
         }
 
-        .lofi-style-text.active {
-            color: var(--accent-color);
-            text-shadow: 0 0 12px rgba(var(--glow-rgb), 0.95), 0 0 22px var(--accent-color);
+        .bt-header-icon-btn.show {
+            display: inline-flex;
+        }
+
+        .bt-header-icon-btn:active {
+            transform: scale(0.84);
+            opacity: 1;
         }
 
         /* Floating Pill for 2x Hold Speed & Theme Switch Notification */
@@ -747,7 +750,7 @@
 
         .mode-tooltip.show { opacity: 1; }
 
-                /* Fixed Button Slots (Zero Neighbor Shifting + First-Style Expanding Ring) */
+        /* Fixed Button Slots (Zero Neighbor Shifting + First-Style Expanding Ring) */
         .ctrl-icon,
         .bottom-actions .icon-btn,
         .top-header .icon-btn,
@@ -851,8 +854,9 @@
         }
 
         .bottom-actions {
-            display: flex;
-            justify-content: space-around;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            justify-items: center;
             align-items: center;
             padding-top: 8px;
         }
@@ -1299,18 +1303,8 @@
         .mini-bt-badge {
             display: none;
             align-items: center;
-            gap: 3px;
-            font-size: 0.64rem;
-            font-weight: 700;
+            justify-content: center;
             color: var(--accent-color);
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 1px 6px;
-            border-radius: 10px;
-            white-space: nowrap;
-            max-width: 135px;
-            overflow: hidden;
-            text-overflow: ellipsis;
             flex-shrink: 0;
         }
 
@@ -1387,7 +1381,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                 /* Symmetric Bottom Sheet Drawer */
+                /* Symmetric Bottom Sheet Drawer */
         .drawer-overlay {
             position: fixed;
             inset: 0;
@@ -1988,7 +1982,9 @@
                     <div class="song-title" id="songTitle">No Song Selected</div>
                 </div>
                 <div class="artist-name" id="artistName">Tap + to add songs</div>
-                <button class="lofi-style-text" id="lofiStyleBtn" onclick="toggleLofiMode()" title="Toggle Lofi Mode">Lofi</button>
+                <button class="bt-header-icon-btn" id="btHeaderIconBtn" onclick="showBluetoothDevicePill()" title="Connected Bluetooth Device">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                </button>
             </div>
 
             <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Add Songs">
@@ -2271,9 +2267,8 @@
                 <div class="mini-title" id="miniSongTitle">No Song Selected</div>
                 <div class="mini-sub-row">
                     <span class="mini-artist" id="miniArtistName">Tap + to add songs</span>
-                    <span class="mini-bt-badge" id="miniBtDeviceBadge">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
-                        <span id="miniBtDeviceName">Bluetooth</span>
+                    <span class="mini-bt-badge" id="miniBtDeviceBadge" title="Bluetooth Connected">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
                     </span>
                 </div>
             </div>
@@ -2622,7 +2617,6 @@
     const miniSongTitle = document.getElementById('miniSongTitle');
     const miniArtistName = document.getElementById('miniArtistName');
     const miniBtDeviceBadge = document.getElementById('miniBtDeviceBadge');
-    const miniBtDeviceName = document.getElementById('miniBtDeviceName');
     const miniPlayBtn = document.getElementById('miniPlayBtn');
 
     const playPauseBtn = document.getElementById('playPauseBtn');
@@ -2648,21 +2642,40 @@
     const playSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
     const pauseSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
 
-    /* Connected Bluetooth Audio Device Detection for Mini Player */
-    function updateMiniPlayerBluetoothUI(deviceLabel) {
-        if (!miniBtDeviceBadge || !miniBtDeviceName) return;
-        if (deviceLabel && deviceLabel.trim()) {
-            miniBtDeviceName.innerText = deviceLabel.trim();
-            miniBtDeviceBadge.classList.add('show');
-            miniBtDeviceBadge.title = deviceLabel.trim();
-        } else {
-            miniBtDeviceBadge.classList.remove('show');
+    /* Connected Bluetooth Audio Device Detection (White Icon + Top Drop-Down Toast) */
+    let connectedBtDeviceName = "";
+
+    function showBluetoothDevicePill() {
+        if (!connectedBtDeviceName) return;
+        showStatusNotification(`Bluetooth: ${connectedBtDeviceName}`);
+    }
+
+    function applyOutputDeviceUI(deviceLabel, isBluetooth) {
+        const btHeaderBtn = document.getElementById('btHeaderIconBtn');
+        connectedBtDeviceName = isBluetooth ? (deviceLabel || "Bluetooth Device") : "";
+
+        if (btHeaderBtn) {
+            if (isBluetooth) {
+                btHeaderBtn.classList.add('show');
+                btHeaderBtn.title = connectedBtDeviceName;
+            } else {
+                btHeaderBtn.classList.remove('show');
+            }
+        }
+
+        if (miniBtDeviceBadge) {
+            if (isBluetooth) {
+                miniBtDeviceBadge.classList.add('show');
+                miniBtDeviceBadge.title = connectedBtDeviceName;
+            } else {
+                miniBtDeviceBadge.classList.remove('show');
+            }
         }
     }
 
     async function detectConnectedBluetoothAudio() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-            updateMiniPlayerBluetoothUI(null);
+            applyOutputDeviceUI("", false);
             return;
         }
         try {
@@ -2672,7 +2685,7 @@
 
             const matchedBt = outputs.find(d => d.label && btKeywords.test(d.label));
             if (matchedBt) {
-                updateMiniPlayerBluetoothUI(matchedBt.label);
+                applyOutputDeviceUI(matchedBt.label.trim(), true);
                 return;
             }
 
@@ -2683,7 +2696,7 @@
                 !/speaker|earpiece|built-in|internal|wired|usb/i.test(d.label)
             );
             if (nonDefaultLabeled) {
-                updateMiniPlayerBluetoothUI(nonDefaultLabeled.label);
+                applyOutputDeviceUI(nonDefaultLabeled.label.trim(), true);
                 return;
             }
 
@@ -2691,13 +2704,13 @@
                 !d.label && d.deviceId !== 'default' && d.deviceId !== 'communications'
             );
             if (hasUnlabeledBt) {
-                updateMiniPlayerBluetoothUI("Bluetooth Audio");
+                applyOutputDeviceUI("Bluetooth Audio", true);
                 return;
             }
 
-            updateMiniPlayerBluetoothUI(null);
+            applyOutputDeviceUI("", false);
         } catch (e) {
-            updateMiniPlayerBluetoothUI(null);
+            applyOutputDeviceUI("", false);
         }
     }
 
@@ -3388,7 +3401,7 @@
         }
     }
 
-    /* Classic Round Ripple & Outer Play/Pause Wave */
+    /* Classic Round Ring & Outer Play/Pause Wave (Grid-Locked Zero Neighbor Movement) */
     (function enableControlButtonAnimations() {
         const selector = '.ctrl-icon, .play-circle-btn, .bottom-actions .icon-btn, .top-header .icon-btn, .mini-controls .icon-btn';
 
@@ -3411,8 +3424,10 @@
 
             const circle = document.createElement('span');
             circle.className = 'round-tap-circle';
+            circle.addEventListener('animationend', () => {
+                if (circle.parentNode) circle.parentNode.removeChild(circle);
+            }, { once: true });
             btn.appendChild(circle);
-            setTimeout(() => { if (circle.parentNode) circle.remove(); }, 460);
         }, { passive: true });
     })();
 
@@ -3602,7 +3617,7 @@
         }
         customFolders.push(newFolder); saveCustomFolders(); closeChooseFolderDrawer(); renderLibraryContent();
     }
-         const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+        const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
     const heartFilledSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
     const micVectorSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
     const trashMiniSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
@@ -4320,109 +4335,7 @@
         stage.addEventListener('pointerleave', endHold2x);
         stage.addEventListener('contextmenu', (e) => e.preventDefault());
     })();
-        /* Deeper Original-Voice Lofi Audio Engine (1.0x Speed + Rich Dreamy Reverb + Warm Lowpass + Soft Tape Saturation) */
-    let audioCtx = null, audioSourceNode = null, bassFilterNode = null;
-    let lofiLowpassNode = null, lofiShaperNode = null, lofiDryGain = null, lofiWetGain = null, lofiConvolver = null;
-    let isLofiModeActive = false;
-
-    function makeSoftTapeCurve(amount = 18) {
-        const samples = 44100;
-        const curve = new Float32Array(samples);
-        const deg = Math.PI / 180;
-        for (let i = 0; i < samples; i++) {
-            const x = (i * 2) / samples - 1;
-            curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
-        }
-        return curve;
-    }
-
-    function buildDreamyLofiImpulse(ctx, durationSec = 2.4, decay = 2.2) {
-        const rate = ctx.sampleRate;
-        const length = Math.floor(rate * durationSec);
-        const impulse = ctx.createBuffer(2, length, rate);
-        for (let ch = 0; ch < 2; ch++) {
-            const data = impulse.getChannelData(ch);
-            for (let i = 0; i < length; i++) {
-                const env = Math.pow(1 - i / length, decay);
-                const warmTone = Math.sin(i * 0.015 * (ch + 1)) * 0.12;
-                data[i] = ((Math.random() * 2 - 1) * 0.88 + warmTone) * env * 0.78;
-            }
-        }
-        return impulse;
-    }
-
-    function initWebAudioEngine() {
-        if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
-        try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContextClass();
-            audioSourceNode = audioCtx.createMediaElementSource(audioPlayer);
-
-            bassFilterNode = audioCtx.createBiquadFilter();
-            bassFilterNode.type = 'lowshelf';
-            bassFilterNode.frequency.value = 125;
-            bassFilterNode.gain.value = 0;
-
-            lofiShaperNode = audioCtx.createWaveShaper();
-            lofiShaperNode.curve = makeSoftTapeCurve(0);
-            lofiShaperNode.oversample = '2x';
-
-            lofiLowpassNode = audioCtx.createBiquadFilter();
-            lofiLowpassNode.type = 'lowpass';
-            lofiLowpassNode.frequency.value = 20000;
-            lofiLowpassNode.Q.value = 0.85;
-
-            lofiConvolver = audioCtx.createConvolver();
-            lofiConvolver.buffer = buildDreamyLofiImpulse(audioCtx, 2.4, 2.2);
-
-            lofiDryGain = audioCtx.createGain();
-            lofiDryGain.gain.value = 1.0;
-
-            lofiWetGain = audioCtx.createGain();
-            lofiWetGain.gain.value = 0.0;
-
-            audioSourceNode.connect(bassFilterNode);
-            bassFilterNode.connect(lofiShaperNode);
-            lofiShaperNode.connect(lofiLowpassNode);
-
-            lofiLowpassNode.connect(lofiDryGain);
-            lofiDryGain.connect(audioCtx.destination);
-
-            lofiLowpassNode.connect(lofiConvolver);
-            lofiConvolver.connect(lofiWetGain);
-            lofiWetGain.connect(audioCtx.destination);
-        } catch (e) {}
-    }
-
-    function toggleLofiMode() {
-        initWebAudioEngine();
-        isLofiModeActive = !isLofiModeActive;
-        const lofiTextBtn = document.getElementById('lofiStyleBtn');
-
-        audioPlayer.preservesPitch = true;
-        audioPlayer.mozPreservesPitch = true;
-        audioPlayer.webkitPreservesPitch = true;
-
-        if (isLofiModeActive) {
-            if (lofiShaperNode) lofiShaperNode.curve = makeSoftTapeCurve(22);
-            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(3400, audioCtx.currentTime, 0.08);
-            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(0.76, audioCtx.currentTime, 0.08);
-            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.56, audioCtx.currentTime, 0.08);
-            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(6.5, audioCtx.currentTime, 0.08);
-            if (lofiTextBtn) lofiTextBtn.classList.add('active');
-            showStatusNotification("Deep Lofi ON (Original Voice)");
-        } else {
-            if (lofiShaperNode) lofiShaperNode.curve = makeSoftTapeCurve(0);
-            if (lofiLowpassNode) lofiLowpassNode.frequency.setTargetAtTime(20000, audioCtx.currentTime, 0.08);
-            if (lofiDryGain) lofiDryGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.08);
-            if (lofiWetGain) lofiWetGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.08);
-            if (bassFilterNode) bassFilterNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
-            if (lofiTextBtn) lofiTextBtn.classList.remove('active');
-            showStatusNotification("Lofi Mode OFF");
-        }
-    }
-
-    function updateVisualizerAnimation(active) {
+        function updateVisualizerAnimation(active) {
         clearInterval(visInterval);
         const bars = document.querySelectorAll('.v-bar');
         if (!active) { bars.forEach(b => b.style.height = '8px'); return; }
