@@ -294,7 +294,7 @@
             transform: scale(0.84) rotateY(22deg) !important;
             opacity: 0.45 !important;
         }
-                .vis-layout {
+              .vis-layout {
             flex-direction: column;
             gap: 18px;
         }
@@ -2739,6 +2739,7 @@
                 return {
                     id: item.id, name: item.name, artist: item.artist || "Unknown Singer", album: item.album || "Phone Storage",
                     year: item.year || "", genre: item.genre || "",
+                    duration: item.duration || 0,
                     cover: item.cover || null, fav: item.fav || false,
                     fileSize: item.fileSize || (item.audioData ? item.audioData.byteLength : 0),
                     mimeType: mime,
@@ -2880,11 +2881,11 @@
                 const tx = db.transaction("songs", "readwrite");
                 tx.objectStore("songs").add({
                     name: meta.title, artist: meta.artist, album: meta.album, year: meta.year, genre: meta.genre, cover: meta.cover,
-                    fav: false, fileSize: arrayBuffer.byteLength, audioData: arrayBuffer, mimeType: mimeType
+                    duration: 0, fav: false, fileSize: arrayBuffer.byteLength, audioData: arrayBuffer, mimeType: mimeType
                 }).onsuccess = (ev) => {
                     tracks.push({
                         id: ev.target.result, name: meta.title, artist: meta.artist, album: meta.album,
-                        year: meta.year, genre: meta.genre, cover: meta.cover, fav: false,
+                        year: meta.year, genre: meta.genre, cover: meta.cover, duration: 0, fav: false,
                         fileSize: arrayBuffer.byteLength, mimeType: mimeType, url: safeUrl
                     });
                     addedNames.push(meta.title);
@@ -3208,7 +3209,7 @@
             nextTrack();
         }
     });
-        let cachedShareTrackId = null;
+         let cachedShareTrackId = null;
     let cachedShareFileObj = null;
 
     async function precacheCurrentShareFile(idx) {
@@ -4020,6 +4021,9 @@
             updateSeekBarFill((audioPlayer.currentTime / audioPlayer.duration) * 100);
             currentTimeEl.innerText = formatTime(audioPlayer.currentTime);
             totalDurationEl.innerText = formatTime(audioPlayer.duration);
+            if (tracks[currentIndex]) {
+                tracks[currentIndex].duration = Number(audioPlayer.duration.toFixed(2));
+            }
             const now = Date.now();
             if (tracks[currentIndex] && now - lastSavedTimeTick > 2000) {
                 lastSavedTimeTick = now;
@@ -4589,7 +4593,7 @@
         const mimeType = song.mimeType || "audio/mpeg";
         const fileSize = song.fileSize || 0;
         const durationStr = (idx === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0)
-            ? formatTime(audioPlayer.duration) : "Ready";
+            ? formatTime(audioPlayer.duration) : (song.duration > 0 ? formatTime(song.duration) : "Ready");
         const kbpsEst = (idx === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0 && fileSize > 0)
             ? ` • ~${Math.round((fileSize * 8) / (audioPlayer.duration * 1000))} kbps` : "";
         const qualityStr = `Standard Audio${kbpsEst}`;
@@ -4649,64 +4653,56 @@
         return `${name}|${artist}|${album}|${year}|${genre}|${cover}`;
     }
 
+    function getClipDurationSeconds(clip) {
+        if (clip && typeof clip.cutDuration === 'number' && clip.cutDuration > 0) {
+            return Number(clip.cutDuration.toFixed(2));
+        }
+        const s = Number(clip?.startSec || 0);
+        const e = Number(clip?.endSec || 0);
+        return Math.max(0, Number((e - s).toFixed(2)));
+    }
+
     function evaluateSaveAvailability() {
         const downloadedKeys = getDownloadedStorageKeys();
 
-        /* A to Z Check for Direct Tag Edit */
+        /* Direct Tag Edit updates existing song in Library & allows Mobile Storage download */
         if (pendingDirectTagEditData) {
             const edit = pendingDirectTagEditData;
             const song = tracks[edit.trackIndex];
             if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
 
-            const oldFullSig = buildFullTagSignature(song);
-            const newFullSig = buildFullTagSignature(edit);
-            const isExactSameTag = (oldFullSig === newFullSig);
+            const songSize = Number(song.fileSize || 0);
+            const songDur = Number(
+                (edit.trackIndex === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0)
+                    ? audioPlayer.duration
+                    : (song.duration || 0)
+            ).toFixed(1);
 
-            const matchesAnotherFull = tracks.some((t, i) => {
-                if (i === edit.trackIndex) return false;
-                const sameNameArtist =
-                    (t.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
-                    (t.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase();
-                const sameSize = (t.fileSize || 0) === (song.fileSize || 0);
-                const sameMeta =
-                    (t.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
-                    (t.year || "").trim() === edit.year.trim() &&
-                    (t.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
-                    (t.cover || "none") === (edit.cover || "none");
-                return sameNameArtist && sameSize && sameMeta;
-            });
+            const fullSig = buildFullTagSignature(edit);
+            const storageKey = `tag_update_${songSize}_${songDur}_${fullSig}`;
 
-            const alreadyInLibrary = isExactSameTag || matchesAnotherFull;
-            const storageKey = `tag_atoz_${newFullSig}_${song.fileSize || 0}`;
-            const alreadyInStorage = downloadedKeys.has(storageKey);
-
-            return { alreadyInStorage, alreadyInLibrary, storageKey };
+            return {
+                alreadyInStorage: false,
+                alreadyInLibrary: false,
+                storageKey
+            };
         }
 
-        /* A to Z Check for Cut Audio + Tag */
+        /* Cut Audio duplicate check by size, duration & cut range */
         if (pendingCutAudioData) {
             const clip = pendingCutAudioData;
-            const clipSize = clip.wavBuffer.byteLength;
-            const clipStart = Number(clip.startSec || 0).toFixed(2);
-            const clipEnd = Number(clip.endSec || 0).toFixed(2);
-            const fullClipSig = `${buildFullTagSignature(clip)}|s:${clipStart}|e:${clipEnd}|sz:${clipSize}`;
+            const clipSize = Number(clip.wavBuffer ? clip.wavBuffer.byteLength : 0);
+            const sSec = Number(clip.startSec || 0).toFixed(2);
+            const eSec = Number(clip.endSec || 0).toFixed(2);
+            const clipDur = getClipDurationSeconds(clip).toFixed(2);
 
             const alreadyInLibrary = tracks.some(t => {
-                const sameCore =
-                    (t.name || "").trim().toLowerCase() === clip.name.trim().toLowerCase() &&
-                    (t.artist || "").trim().toLowerCase() === clip.artist.trim().toLowerCase() &&
-                    (t.fileSize || 0) === clipSize;
-                if (!sameCore) return false;
-
-                const sameDetails =
-                    (t.album || "").trim().toLowerCase() === clip.album.trim().toLowerCase() &&
-                    (t.year || "").trim() === clip.year.trim() &&
-                    (t.genre || "").trim().toLowerCase() === clip.genre.trim().toLowerCase() &&
-                    (t.cover || "none") === (clip.cover || "none");
-                return sameDetails;
+                const tSize = Number(t.fileSize || 0);
+                const tDur = Number(t.duration || 0).toFixed(2);
+                return (clipSize > 0 && tSize === clipSize) || (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize);
             });
 
-            const storageKey = `cut_atoz_${fullClipSig}`;
+            const storageKey = `cut_${sSec}_${eSec}_${clipDur}_${clipSize}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
             return { alreadyInStorage, alreadyInLibrary, storageKey };
@@ -4718,16 +4714,15 @@
     function openSaveDestModal() {
         const status = evaluateSaveAvailability();
 
-        if (status.alreadyInStorage && status.alreadyInLibrary) {
+        if (!pendingDirectTagEditData && status.alreadyInStorage && status.alreadyInLibrary) {
             pendingCutAudioData = null;
-            pendingDirectTagEditData = null;
             showStatusNotification("This song already added", true);
             return;
         }
 
         saveDestAvailability = {
-            storage: !status.alreadyInStorage,
-            library: !status.alreadyInLibrary
+            storage: pendingDirectTagEditData ? true : !status.alreadyInStorage,
+            library: pendingDirectTagEditData ? true : !status.alreadyInLibrary
         };
 
         saveDestChoices = {
@@ -4804,14 +4799,15 @@
             pendingCutAudioData = {
                 wavBuffer,
                 blob: new Blob([wavBuffer], { type: 'audio/wav' }),
-                name: `${target.name} (Cut)`,
+                name: `${target.name} (Edited)`,
                 artist: target.artist || "Unknown Singer",
                 album: target.album || "Cut Songs",
                 year: target.year || "",
                 genre: target.genre || "",
                 cover: target.cover || null,
                 startSec: sSec,
-                endSec: eSec
+                endSec: eSec,
+                cutDuration: Number((eSec - sSec).toFixed(2))
             };
 
             closeCutterModal();
@@ -4862,7 +4858,7 @@
             const song = tracks[edit.trackIndex];
             if (!song) return;
 
-            if (library && saveDestAvailability.library) {
+            if (library) {
                 song.name = edit.name;
                 song.artist = edit.artist;
                 song.album = edit.album;
@@ -4901,10 +4897,10 @@
 
                 renderLibraryContent();
                 if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
-                savedTargets.push("Music Library");
+                savedTargets.push("Add to Music Library");
             }
 
-            if (storage && saveDestAvailability.storage && db) {
+            if (storage && db) {
                 const rec = await new Promise((res) => {
                     db.transaction("songs", "readonly").objectStore("songs").get(song.id).onsuccess = (e) => res(e.target.result);
                 });
@@ -4926,8 +4922,6 @@
 
             if (savedTargets.length > 0) {
                 showStatusNotification(`Saved to ${savedTargets.join(" & ")}`);
-            } else {
-                showStatusNotification("This song already added", true);
             }
             return;
         }
@@ -4935,6 +4929,7 @@
         const clip = pendingCutAudioData;
         pendingCutAudioData = null;
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
+        const clipDur = getClipDurationSeconds(clip);
 
         if (storage && saveDestAvailability.storage) {
             const url = URL.createObjectURL(clip.blob);
@@ -4957,6 +4952,7 @@
                     year: clip.year,
                     genre: clip.genre,
                     cover: clip.cover,
+                    duration: clipDur,
                     fav: false,
                     fileSize: clip.wavBuffer.byteLength,
                     audioData: clip.wavBuffer,
@@ -4970,6 +4966,7 @@
                         year: clip.year,
                         genre: clip.genre,
                         cover: clip.cover,
+                        duration: clipDur,
                         fav: false,
                         fileSize: clip.wavBuffer.byteLength,
                         mimeType: 'audio/wav',
@@ -4979,7 +4976,7 @@
                 };
             });
             renderLibraryContent();
-            savedTargets.push("Music Library");
+            savedTargets.push("Add to Music Library");
         }
 
         if (savedTargets.length > 0) {
@@ -5058,7 +5055,17 @@
         const newGenre = document.getElementById('tagGenreInput').value.trim();
 
         if (isEditingCutClipTag && pendingCutAudioData) {
-            pendingCutAudioData.name = newTitle || pendingCutAudioData.name;
+            const defaultCutTitle = pendingCutAudioData.name;
+            const userTypedTitle = newTitle.trim();
+
+            if (userTypedTitle && userTypedTitle !== defaultCutTitle) {
+                pendingCutAudioData.name = userTypedTitle;
+            } else {
+                pendingCutAudioData.name = defaultCutTitle.endsWith("(Edited)")
+                    ? defaultCutTitle
+                    : `${defaultCutTitle.replace(/\s*\(Cut\)\s*$/i, "").trim()} (Edited)`;
+            }
+
             pendingCutAudioData.artist = newArtist;
             pendingCutAudioData.album = newAlbum;
             pendingCutAudioData.year = newYear;
@@ -5089,3 +5096,4 @@
 
 </body>
 </html>
+ 
