@@ -130,7 +130,6 @@
             margin-bottom: 4px;
         }
 
-        /* Floating Pill for 2x Hold Speed & Theme Switch Notification */
         .hold-speed-badge {
             position: absolute;
             top: calc(108px + env(safe-area-inset-top));
@@ -194,7 +193,6 @@
             color: rgba(255, 255, 255, 0.85);
         }
 
-        /* 1. VINYL TURNTABLE */
         .vinyl-record {
             width: 272px;
             height: 272px;
@@ -264,7 +262,6 @@
             z-index: 13;
         }
 
-        /* 2. GLASSMORPHISM CARD */
         .glass-frame {
             width: 262px;
             height: 262px;
@@ -297,8 +294,7 @@
             transform: scale(0.84) rotateY(22deg) !important;
             opacity: 0.45 !important;
         }
-                /* 3. SPECTRUM WAVE VISUALIZER */
-        .vis-layout {
+                .vis-layout {
             flex-direction: column;
             gap: 18px;
         }
@@ -333,7 +329,6 @@
             box-shadow: 0 0 8px var(--accent-color);
         }
 
-        /* 4. RETRO CASSETTE TAPE */
         .cassette-body {
             width: 286px;
             height: 182px;
@@ -412,8 +407,7 @@
             border-radius: 50%;
             background: #334155;
         }
-                /* 5. PARTY THEME */
-        .party-stage {
+                .party-stage {
             width: 100%;
             height: 100%;
             position: relative;
@@ -1794,33 +1788,53 @@
 
         .empty-state { text-align: center; color: #94a3b8; font-size: 0.88rem; padding: 35px 10px; }
 
-        .status-toast {
+        /* Clip-Masked Toast Rising Exactly From the White Seek-Bar Line */
+        .seek-toast-clip {
             position: fixed;
-            top: calc(16px + env(safe-area-inset-top));
             left: 50%;
-            transform: translate3d(-50%, -130%, 0);
-            background: rgba(18, 22, 46, 0.96);
-            border: 1px solid var(--accent-color);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
-            color: #ffffff;
-            padding: 10px 18px;
-            border-radius: 24px;
-            font-size: 0.84rem;
-            font-weight: 600;
+            transform: translateX(-50%);
+            bottom: calc(184px + env(safe-area-inset-bottom));
+            width: 100%;
+            max-width: 460px;
+            height: 58px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 9500;
             display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 6px;
+        }
+
+        .seek-toast-clip.lib-open {
+            bottom: calc(70px + env(safe-area-inset-bottom));
+        }
+
+        .status-toast {
+            background: rgba(18, 22, 46, 0.97);
+            border: 1.5px solid var(--accent-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 24px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            display: inline-flex;
             align-items: center;
             gap: 8px;
-            z-index: 9500;
             max-width: 88%;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             opacity: 0;
-            pointer-events: none;
-            transition: transform 0.25s ease, opacity 0.25s ease;
+            transform: translate3d(0, 135%, 0);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
         }
 
-        .status-toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; }
+        .status-toast.show {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -2126,7 +2140,6 @@
         </div>
     </div>
 </div>
-<!-- Quick Playing Queue Drawer -->
 <div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2140,7 +2153,6 @@
     </div>
 </div>
 
-<!-- Library Song Vertical 6-Icon Pill Menu (Includes Song Details 'ⓘ') -->
 <div class="dot-menu-backdrop" id="dotMenuBackdrop" onclick="closeSongActionDrawer()"></div>
 <div class="floating-icon-box" id="floatingIconBox">
     <button class="f-icon-btn" onclick="handleSongAction('info')" title="Song Details">
@@ -2163,7 +2175,6 @@
     </button>
 </div>
 
-<!-- Song Details Modal -->
 <div class="drawer-overlay" id="songInfoDrawer" onclick="if(event.target.id==='songInfoDrawer') closeSongInfoModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2174,7 +2185,6 @@
     </div>
 </div>
 
-<!-- Ask Tag Change Popup (Yes / No) -->
 <div class="drawer-overlay" id="askTagChangeDrawer" onclick="if(event.target.id==='askTagChangeDrawer') closeAskTagModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2191,7 +2201,6 @@
     </div>
 </div>
 
-<!-- Save Destination Checkboxes Popup -->
 <div class="drawer-overlay" id="saveDestDrawer" onclick="if(event.target.id==='saveDestDrawer') closeSaveDestModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2200,25 +2209,25 @@
         </div>
 
         <div class="save-target-row checked" id="destRowStorage" onclick="toggleSaveDestCheck('storage')">
-            <div class="save-target-left"><span>Mobile Storage</span></div>
+            <div class="save-target-left">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span>Mobile Storage</span>
+            </div>
             <div class="save-check-box" id="destCheckStorage">✓</div>
         </div>
 
         <div class="save-target-row checked" id="destRowLibrary" onclick="toggleSaveDestCheck('library')">
-            <div class="save-target-left"><span>Music Library</span></div>
+            <div class="save-target-left">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Music Library</span>
+            </div>
             <div class="save-check-box" id="destCheckLibrary">✓</div>
-        </div>
-
-        <div class="save-target-row" id="destRowDrive" onclick="toggleSaveDestCheck('drive')">
-            <div class="save-target-left"><span>Google Drive</span></div>
-            <div class="save-check-box" id="destCheckDrive"></div>
         </div>
 
         <button class="sleep-set-btn" style="width:100%; margin-top:4px;" onclick="confirmFinalSaveDestinations()">Save</button>
     </div>
 </div>
 
-<!-- Theme Page Vertical 6-Icon Pill Menu -->
 <div class="dot-menu-backdrop" id="playerMoreBackdrop" onclick="closePlayerMoreMenu()"></div>
 <div class="floating-icon-box" id="playerMorePillBox">
     <button class="f-icon-btn" onclick="handlePlayerMoreAction('addFolder')" title="Add to Folder">
@@ -2240,7 +2249,6 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
     </button>
 </div>
-<!-- Folder Chooser -->
 <div class="drawer-overlay" id="chooseFolderDrawer" onclick="closeChooseFolderOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2254,7 +2262,6 @@
     </div>
 </div>
 
-<!-- Song Picker inside Custom Folders -->
 <div class="drawer-overlay" id="folderPickerDrawer" onclick="closePickerOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2265,7 +2272,6 @@
     </div>
 </div>
 
-<!-- Custom Sleep Timer Popup Box -->
 <div class="drawer-overlay" id="sleepModalDrawer" onclick="closeSleepOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2289,7 +2295,6 @@
     </div>
 </div>
 
-<!-- Playback Speed Modal -->
 <div class="drawer-overlay" id="speedModalDrawer" onclick="if(event.target.id==='speedModalDrawer') closeSpeedModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2311,7 +2316,6 @@
     </div>
 </div>
 
-<!-- Sort By Popup Sheet -->
 <div class="drawer-overlay" id="sortModalDrawer" onclick="if(event.target.id==='sortModalDrawer') closeSortModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2329,7 +2333,6 @@
     </div>
 </div>
 
-<!-- TALL RINGTONE CUTTER DRAWER -->
 <div class="drawer-overlay" id="cutterModalDrawer" onclick="if(event.target.id==='cutterModalDrawer') closeCutterModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2421,7 +2424,6 @@
     </div>
 </div>
 
-<!-- COMPACT SONG TAG EDITOR DRAWER -->
 <div class="drawer-overlay" id="tagEditorDrawer" onclick="if(event.target.id==='tagEditorDrawer') closeTagEditor()">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2797,20 +2799,43 @@
     }
 
     function showStatusNotification(message, isWarning = false) {
+        let clipWrap = document.getElementById('seekToastClipWrap');
+        if (!clipWrap) {
+            clipWrap = document.createElement('div');
+            clipWrap.id = 'seekToastClipWrap';
+            clipWrap.className = 'seek-toast-clip';
+            document.body.appendChild(clipWrap);
+        }
+
+        const libOpen = document.getElementById('libraryPage').classList.contains('open');
+        clipWrap.classList.toggle('lib-open', libOpen);
+
+        const seekEl = document.getElementById('seekBar');
+        if (!libOpen && seekEl) {
+            const rect = seekEl.getBoundingClientRect();
+            if (rect && rect.top > 0) {
+                clipWrap.style.bottom = `${Math.max(120, window.innerHeight - rect.top)}px`;
+            }
+        } else {
+            clipWrap.style.bottom = '';
+        }
+
         let toast = document.getElementById('statusToastBanner');
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'statusToastBanner';
             toast.className = 'status-toast';
-            document.body.appendChild(toast);
+            clipWrap.appendChild(toast);
         }
+
         const warnSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
         const okSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2.6" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
         toast.style.borderColor = isWarning ? '#fbbf24' : 'var(--accent-color)';
         toast.innerHTML = `${isWarning ? warnSvg : okSvg} <span style="overflow:hidden; text-overflow:ellipsis;">${message}</span>`;
+
         requestAnimationFrame(() => toast.classList.add('show'));
         clearTimeout(window.statusToastTimer);
-        window.statusToastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        window.statusToastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
     fileInput.addEventListener('change', async (e) => {
@@ -4515,7 +4540,6 @@
         });
     })();
 
-    /* Song Details Modal (From Library 3-Dot Menu 'ⓘ') */
     function formatFileSizeReadable(bytes) {
         if (!bytes || bytes <= 0) return "Unknown";
         if (bytes < 1024) return `${bytes} B`;
@@ -4591,10 +4615,10 @@
     function closeSongInfoModal() {
         document.getElementById('songInfoDrawer').classList.remove('open');
     }
-        /* Cutter Save -> Ask Tag Change (Yes/No) -> Mobile Storage, Music Library, Google Drive */
-    let pendingCutAudioData = null;
+        let pendingCutAudioData = null;
+    let pendingDirectTagEditData = null;
     let isEditingCutClipTag = false;
-    let saveDestChoices = { storage: true, library: true, drive: false };
+    let saveDestChoices = { storage: true, library: true };
 
     async function exportRingtoneWav() {
         if (!wfDecodedBuffer || tracks.length === 0) return;
@@ -4672,7 +4696,7 @@
     }
 
     function openSaveDestModal() {
-        saveDestChoices = { storage: true, library: true, drive: false };
+        saveDestChoices = { storage: true, library: true };
         syncSaveDestCheckboxesUI();
         requestAnimationFrame(() => document.getElementById('saveDestDrawer').classList.add('open'));
     }
@@ -4689,8 +4713,7 @@
     function syncSaveDestCheckboxesUI() {
         const map = [
             { key: 'storage', row: 'destRowStorage', box: 'destCheckStorage' },
-            { key: 'library', row: 'destRowLibrary', box: 'destCheckLibrary' },
-            { key: 'drive', row: 'destRowDrive', box: 'destCheckDrive' }
+            { key: 'library', row: 'destRowLibrary', box: 'destCheckLibrary' }
         ];
         map.forEach(m => {
             const active = saveDestChoices[m.key];
@@ -4700,16 +4723,87 @@
     }
 
     async function confirmFinalSaveDestinations() {
-        if (!pendingCutAudioData) return;
-        const { storage, library, drive } = saveDestChoices;
-        if (!storage && !library && !drive) {
+        if (!pendingCutAudioData && !pendingDirectTagEditData) return;
+        const { storage, library } = saveDestChoices;
+        if (!storage && !library) {
             showStatusNotification("Please tick at least one option", true);
+            return;
+        }
+
+        closeSaveDestModal();
+
+        if (pendingDirectTagEditData) {
+            const edit = pendingDirectTagEditData;
+            pendingDirectTagEditData = null;
+            const song = tracks[edit.trackIndex];
+            if (!song) return;
+
+            if (library) {
+                song.name = edit.name;
+                song.artist = edit.artist;
+                song.album = edit.album;
+                song.year = edit.year;
+                song.genre = edit.genre;
+                song.cover = edit.cover;
+
+                cachedShareTrackId = null;
+                cachedShareFileObj = null;
+
+                if (db) {
+                    const store = db.transaction("songs", "readwrite").objectStore("songs");
+                    store.get(song.id).onsuccess = (e) => {
+                        const record = e.target.result;
+                        if (record) {
+                            record.name = song.name; record.artist = song.artist; record.album = song.album;
+                            record.year = song.year; record.genre = song.genre; record.cover = song.cover;
+                            store.put(record);
+                        }
+                    };
+                }
+
+                if (edit.trackIndex === currentIndex) {
+                    setSongTitle(song.name);
+                    artistNameEl.innerText = song.artist;
+                    miniArtistName.innerText = song.artist;
+                    updateAllThemeCovers(song.cover);
+                    applyCoverThemeColor(song.cover);
+                    updateMediaSession();
+                    precacheCurrentShareFile(currentIndex);
+                }
+
+                renderLibraryContent();
+                if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+            }
+
+            if (storage && db) {
+                const rec = await new Promise((res) => {
+                    db.transaction("songs", "readonly").objectStore("songs").get(song.id).onsuccess = (e) => res(e.target.result);
+                });
+                const rawBuf = rec && (rec.audioData || rec.file);
+                if (rawBuf) {
+                    const mime = rec.mimeType || song.mimeType || 'audio/mpeg';
+                    const ext = mime.includes('wav') ? 'wav' : (mime.includes('ogg') ? 'ogg' : (mime.includes('m4a') || mime.includes('mp4') ? 'm4a' : 'mp3'));
+                    const safeName = `${edit.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Song'}.${ext}`;
+                    const dlUrl = URL.createObjectURL(new Blob([rawBuf], { type: mime }));
+                    const a = document.createElement('a');
+                    a.href = dlUrl;
+                    a.download = safeName;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+                }
+            }
+
+            const saved = [];
+            if (storage) saved.push("Mobile Storage");
+            if (library) saved.push("Music Library");
+            const msg = `Saved to ${saved.join(" & ")}`;
+            if (storage) setTimeout(() => showStatusNotification(msg), 1200);
+            else showStatusNotification(msg);
             return;
         }
 
         const clip = pendingCutAudioData;
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
-        closeSaveDestModal();
 
         if (storage) {
             const url = URL.createObjectURL(clip.blob);
@@ -4741,24 +4835,15 @@
             renderLibraryContent();
         }
 
-        if (drive) {
-            const driveFile = new File([clip.blob], safeName, { type: 'audio/wav' });
-            if (navigator.canShare && navigator.canShare({ files: [driveFile] })) {
-                try { await navigator.share({ files: [driveFile], title: clip.name }); } catch (e) {}
-            } else {
-                showStatusNotification("Ready to upload to Google Drive");
-            }
-        }
-
         const saved = [];
         if (storage) saved.push("Mobile Storage");
         if (library) saved.push("Music Library");
-        if (drive) saved.push("Google Drive");
-        showStatusNotification(`Saved to ${saved.join(", ")}`);
+        const finalMsg = `Saved to ${saved.join(" & ")}`;
+        if (storage) setTimeout(() => showStatusNotification(finalMsg), 1200);
+        else showStatusNotification(finalMsg);
         pendingCutAudioData = null;
     }
 
-    /* Compact Half-Sheet Song Tag Editor */
     let editingTagTrackIndex = -1;
     let tempTagCoverDataUrl = null;
 
@@ -4842,42 +4927,18 @@
 
         if (editingTagTrackIndex < 0 || editingTagTrackIndex >= tracks.length) return;
         const song = tracks[editingTagTrackIndex];
-        song.name = newTitle || song.name;
-        song.artist = newArtist;
-        song.album = newAlbum;
-        song.year = newYear;
-        song.genre = newGenre;
-        song.cover = tempTagCoverDataUrl;
+        pendingDirectTagEditData = {
+            trackIndex: editingTagTrackIndex,
+            name: newTitle || song.name,
+            artist: newArtist,
+            album: newAlbum,
+            year: newYear,
+            genre: newGenre,
+            cover: tempTagCoverDataUrl
+        };
 
-        cachedShareTrackId = null;
-        cachedShareFileObj = null;
-
-        if (db) {
-            const store = db.transaction("songs", "readwrite").objectStore("songs");
-            store.get(song.id).onsuccess = (e) => {
-                const record = e.target.result;
-                if (record) {
-                    record.name = song.name; record.artist = song.artist; record.album = song.album;
-                    record.year = song.year; record.genre = song.genre; record.cover = tempTagCoverDataUrl;
-                    store.put(record);
-                }
-            };
-        }
-
-        if (editingTagTrackIndex === currentIndex) {
-            setSongTitle(song.name);
-            artistNameEl.innerText = song.artist;
-            miniArtistName.innerText = song.artist;
-            updateAllThemeCovers(song.cover);
-            applyCoverThemeColor(song.cover);
-            updateMediaSession();
-            precacheCurrentShareFile(currentIndex);
-        }
-
-        renderLibraryContent();
-        if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
         closeTagEditor();
-        showStatusNotification("Song tags updated!");
+        openSaveDestModal();
     }
 </script>
 
