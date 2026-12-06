@@ -882,7 +882,7 @@
             letter-spacing: 0.3px;
             white-space: nowrap;
         }
-                .library-page {
+               .library-page {
             position: fixed;
             inset: 0;
             width: 100%;
@@ -1323,7 +1323,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                .drawer-overlay {
+                 .drawer-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.58);
@@ -1642,7 +1642,6 @@
         .tag-input-box:focus { border-color: var(--accent-color); }
         .tag-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-        /* Song Details Rows */
         .song-info-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 
         .song-info-row {
@@ -1660,7 +1659,6 @@
         .song-info-label { color: #94a3b8; font-weight: 600; flex-shrink: 0; }
         .song-info-val { color: #f8fafc; font-weight: 700; text-align: right; word-break: break-word; }
 
-        /* Save Destination Checkboxes */
         .save-target-row {
             display: flex;
             align-items: center;
@@ -1788,7 +1786,6 @@
 
         .empty-state { text-align: center; color: #94a3b8; font-size: 0.88rem; padding: 35px 10px; }
 
-        /* Clip-Masked Toast Rising Exactly From the White Seek-Bar Line */
         .seek-toast-clip {
             position: fixed;
             left: 50%;
@@ -1796,24 +1793,26 @@
             bottom: calc(184px + env(safe-area-inset-bottom));
             width: 100%;
             max-width: 460px;
-            height: 58px;
+            height: 112px;
             overflow: hidden;
             pointer-events: none;
             z-index: 9500;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            padding-bottom: 6px;
+            padding-bottom: 58px;
         }
 
         .seek-toast-clip.lib-open {
             bottom: calc(70px + env(safe-area-inset-bottom));
+            height: 112px;
+            padding-bottom: 58px;
         }
 
         .status-toast {
             background: rgba(18, 22, 46, 0.97);
             border: 1.5px solid var(--accent-color);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
             color: #ffffff;
             padding: 9px 18px;
             border-radius: 24px;
@@ -1827,8 +1826,8 @@
             overflow: hidden;
             text-overflow: ellipsis;
             opacity: 0;
-            transform: translate3d(0, 135%, 0);
-            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            transform: translate3d(0, 185%, 0);
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
         }
 
         .status-toast.show {
@@ -2878,9 +2877,13 @@
         renderLibraryContent();
         if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
 
-        if (addedNames.length === 0 && duplicateCount > 0) showStatusNotification("This song already added", true);
-        else if (addedNames.length === 1) showStatusNotification(`Added: ${addedNames[0]}`);
-        else if (addedNames.length > 1) showStatusNotification(`Added: ${addedNames[0]} (+${addedNames.length - 1} more)`);
+        if (addedNames.length === 0 && duplicateCount > 0) {
+            showStatusNotification("This song already added", true);
+        } else if (addedNames.length === 1) {
+            showStatusNotification(`Added: ${addedNames[0]}`);
+        } else if (addedNames.length > 1) {
+            showStatusNotification(`Added: ${addedNames[0]} + ${addedNames.length - 1} Song`);
+        }
         fileInput.value = '';
     });
         function formatTime(seconds) {
@@ -4558,40 +4561,18 @@
         return mimeType ? mimeType.toUpperCase() : "MP3 / Audio File";
     }
 
-    async function openSongInfoModal(idx) {
+    function openSongInfoModal(idx) {
         if (tracks.length === 0 || idx < 0 || idx >= tracks.length) return;
         const song = tracks[idx];
         const box = document.getElementById('songInfoContent');
-        box.innerHTML = `<div class="empty-state">Reading song details...</div>`;
-        requestAnimationFrame(() => document.getElementById('songInfoDrawer').classList.add('open'));
 
-        let mimeType = song.mimeType || "audio/mpeg";
-        let fileSize = song.fileSize || 0;
-        let durationStr = (idx === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0)
-            ? formatTime(audioPlayer.duration) : "N/A";
-        let qualityStr = "Standard Audio";
-
-        try {
-            if (db) {
-                const record = await new Promise((res) => {
-                    db.transaction("songs", "readonly").objectStore("songs").get(song.id).onsuccess = (e) => res(e.target.result);
-                });
-                if (record) {
-                    mimeType = record.mimeType || mimeType;
-                    const rawBuf = record.audioData || record.file;
-                    if (rawBuf) {
-                        fileSize = rawBuf.byteLength || fileSize;
-                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                        const decoded = await ctx.decodeAudioData(rawBuf.slice(0));
-                        durationStr = formatTime(decoded.duration);
-                        const ch = decoded.numberOfChannels === 1 ? "Mono" : "Stereo";
-                        const kbps = decoded.duration > 0 ? Math.round((fileSize * 8) / (decoded.duration * 1000)) : 0;
-                        qualityStr = `${decoded.sampleRate} Hz • ${ch}${kbps > 0 ? ` • ~${kbps} kbps` : ''}`;
-                        if (ctx.close) ctx.close();
-                    }
-                }
-            }
-        } catch (e) {}
+        const mimeType = song.mimeType || "audio/mpeg";
+        const fileSize = song.fileSize || 0;
+        const durationStr = (idx === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0)
+            ? formatTime(audioPlayer.duration) : "Ready";
+        const kbpsEst = (idx === currentIndex && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0 && fileSize > 0)
+            ? ` • ~${Math.round((fileSize * 8) / (audioPlayer.duration * 1000))} kbps` : "";
+        const qualityStr = `Standard Audio${kbpsEst}`;
 
         const rows = [
             { label: "Song Name", val: song.name || "Unknown" },
@@ -4610,6 +4591,8 @@
                 <span class="song-info-label">${r.label}</span>
                 <span class="song-info-val">${r.val}</span>
             </div>`).join('');
+
+        requestAnimationFrame(() => document.getElementById('songInfoDrawer').classList.add('open'));
     }
 
     function closeSongInfoModal() {
@@ -4628,7 +4611,6 @@
         const eSec = wfEndRatio * dur;
         if (eSec <= sSec) return;
 
-        showStatusNotification("Preparing cut audio...");
         try {
             const sampleRate = wfDecodedBuffer.sampleRate;
             const startSample = Math.floor(sSec * sampleRate);
@@ -4667,7 +4649,7 @@
             closeCutterModal();
             requestAnimationFrame(() => document.getElementById('askTagChangeDrawer').classList.add('open'));
         } catch (err) {
-            showStatusNotification("Could not prepare audio", true);
+            showStatusNotification("Could not cut audio", true);
         }
     }
 
@@ -4739,6 +4721,25 @@
             if (!song) return;
 
             if (library) {
+                const isUnchanged =
+                    (song.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
+                    (song.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase() &&
+                    (song.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
+                    (song.year || "").trim() === edit.year.trim() &&
+                    (song.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
+                    (song.cover || null) === (edit.cover || null);
+
+                const matchesAnotherSong = tracks.some((t, i) =>
+                    i !== edit.trackIndex &&
+                    t.name.trim().toLowerCase() === edit.name.trim().toLowerCase() &&
+                    t.artist.trim().toLowerCase() === edit.artist.trim().toLowerCase()
+                );
+
+                if (isUnchanged || matchesAnotherSong) {
+                    showStatusNotification("This song already added", true);
+                    return;
+                }
+
                 song.name = edit.name;
                 song.artist = edit.artist;
                 song.album = edit.album;
@@ -4805,6 +4806,18 @@
         const clip = pendingCutAudioData;
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
 
+        if (library) {
+            const isDuplicateCut = tracks.some(t =>
+                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
+                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
+            );
+            if (isDuplicateCut && !storage) {
+                showStatusNotification("This song already added", true);
+                pendingCutAudioData = null;
+                return;
+            }
+        }
+
         if (storage) {
             const url = URL.createObjectURL(clip.blob);
             const a = document.createElement('a');
@@ -4814,33 +4827,50 @@
             setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
 
+        let addedToLibrary = false;
         if (library && db) {
-            await new Promise((res) => {
-                const tx = db.transaction("songs", "readwrite");
-                tx.objectStore("songs").add({
-                    name: clip.name, artist: clip.artist, album: clip.album,
-                    year: clip.year, genre: clip.genre, cover: clip.cover,
-                    fav: false, fileSize: clip.wavBuffer.byteLength,
-                    audioData: clip.wavBuffer, mimeType: 'audio/wav'
-                }).onsuccess = (ev) => {
-                    tracks.push({
-                        id: ev.target.result, name: clip.name, artist: clip.artist, album: clip.album,
-                        year: clip.year, genre: clip.genre, cover: clip.cover, fav: false,
-                        fileSize: clip.wavBuffer.byteLength, mimeType: 'audio/wav',
-                        url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
-                    });
-                    res();
-                };
-            });
-            renderLibraryContent();
+            const isDuplicateCut = tracks.some(t =>
+                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
+                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
+            );
+            if (!isDuplicateCut) {
+                await new Promise((res) => {
+                    const tx = db.transaction("songs", "readwrite");
+                    tx.objectStore("songs").add({
+                        name: clip.name, artist: clip.artist, album: clip.album,
+                        year: clip.year, genre: clip.genre, cover: clip.cover,
+                        fav: false, fileSize: clip.wavBuffer.byteLength,
+                        audioData: clip.wavBuffer, mimeType: 'audio/wav'
+                    }).onsuccess = (ev) => {
+                        tracks.push({
+                            id: ev.target.result, name: clip.name, artist: clip.artist, album: clip.album,
+                            year: clip.year, genre: clip.genre, cover: clip.cover, fav: false,
+                            fileSize: clip.wavBuffer.byteLength, mimeType: 'audio/wav',
+                            url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
+                        });
+                        addedToLibrary = true;
+                        res();
+                    };
+                });
+                renderLibraryContent();
+            } else if (!storage) {
+                showStatusNotification("This song already added", true);
+                pendingCutAudioData = null;
+                return;
+            }
         }
 
         const saved = [];
         if (storage) saved.push("Mobile Storage");
-        if (library) saved.push("Music Library");
-        const finalMsg = `Saved to ${saved.join(" & ")}`;
-        if (storage) setTimeout(() => showStatusNotification(finalMsg), 1200);
-        else showStatusNotification(finalMsg);
+        if (addedToLibrary) saved.push("Music Library");
+
+        if (saved.length === 0) {
+            showStatusNotification("This song already added", true);
+        } else {
+            const finalMsg = `Saved to ${saved.join(" & ")}`;
+            if (storage) setTimeout(() => showStatusNotification(finalMsg), 1200);
+            else showStatusNotification(finalMsg);
+        }
         pendingCutAudioData = null;
     }
 
