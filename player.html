@@ -1323,7 +1323,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-            .drawer-overlay {
+                .drawer-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.58);
@@ -1851,7 +1851,7 @@
     </style>
 </head>
 <body>
-     <div class="mobile-shell">
+    <div class="mobile-shell">
     <div class="app-screen" id="fullPlayerScreen">
         <div class="top-header">
             <button class="icon-btn" onclick="openLibrary('all')" title="Music Library">
@@ -2153,7 +2153,7 @@
         </div>
     </div>
 </div>
-   <div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
+<div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
             <h3 id="quickDrawerTitle">Playing Queue (0)</h3>
@@ -3971,7 +3971,7 @@
 
             const sortedItems = [...indexedTracks];
             if (allSongsSortMode === 'new') sortedItems.sort((a, b) => (b.track.id || b.originalIndex) - (a.track.id || a.originalIndex));
-            else if (allSongsSortMode === 'old') sortedItems.sort((a, b) => (a.track.id || a.originalIndex) - (b.track.id || b.originalIndex));
+            else if (allSongsSortMode === 'old') sortedItems.sort((a, b) => (a.track.id || a.originalIndex) - (b.track.id || a.originalIndex));
             else if (allSongsSortMode === 'largest') sortedItems.sort((a, b) => (b.track.fileSize || 0) - (a.track.fileSize || 0));
             else if (allSongsSortMode === 'smallest') sortedItems.sort((a, b) => (a.track.fileSize || 0) - (b.track.fileSize || 0));
             else if (allSongsSortMode === 'az') sortedItems.sort((a, b) => a.track.name.localeCompare(b.track.name, undefined, { sensitivity: 'base' }));
@@ -4639,42 +4639,74 @@
         localStorage.setItem('downloadedStorageKeys_V1', JSON.stringify(Array.from(set)));
     }
 
+    function buildFullTagSignature(obj) {
+        const name = (obj.name || "").trim().toLowerCase();
+        const artist = (obj.artist || "").trim().toLowerCase();
+        const album = (obj.album || "").trim().toLowerCase();
+        const year = (obj.year || "").trim();
+        const genre = (obj.genre || "").trim().toLowerCase();
+        const cover = obj.cover || "none";
+        return `${name}|${artist}|${album}|${year}|${genre}|${cover}`;
+    }
+
     function evaluateSaveAvailability() {
         const downloadedKeys = getDownloadedStorageKeys();
 
+        /* A to Z Check for Direct Tag Edit */
         if (pendingDirectTagEditData) {
             const edit = pendingDirectTagEditData;
             const song = tracks[edit.trackIndex];
             if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
 
-            const isUnchangedInLibrary =
-                (song.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
-                (song.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase() &&
-                (song.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
-                (song.year || "").trim() === edit.year.trim() &&
-                (song.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
-                (song.cover || null) === (edit.cover || null);
+            const oldFullSig = buildFullTagSignature(song);
+            const newFullSig = buildFullTagSignature(edit);
+            const isExactSameTag = (oldFullSig === newFullSig);
 
-            const matchesAnotherInLibrary = tracks.some((t, i) =>
-                i !== edit.trackIndex &&
-                t.name.trim().toLowerCase() === edit.name.trim().toLowerCase() &&
-                t.artist.trim().toLowerCase() === edit.artist.trim().toLowerCase()
-            );
+            const matchesAnotherFull = tracks.some((t, i) => {
+                if (i === edit.trackIndex) return false;
+                const sameNameArtist =
+                    (t.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
+                    (t.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase();
+                const sameSize = (t.fileSize || 0) === (song.fileSize || 0);
+                const sameMeta =
+                    (t.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
+                    (t.year || "").trim() === edit.year.trim() &&
+                    (t.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
+                    (t.cover || "none") === (edit.cover || "none");
+                return sameNameArtist && sameSize && sameMeta;
+            });
 
-            const alreadyInLibrary = isUnchangedInLibrary || matchesAnotherInLibrary;
-            const storageKey = `tag_${edit.name.trim().toLowerCase()}_${edit.artist.trim().toLowerCase()}_${song.fileSize || 0}`;
+            const alreadyInLibrary = isExactSameTag || matchesAnotherFull;
+            const storageKey = `tag_atoz_${newFullSig}_${song.fileSize || 0}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
             return { alreadyInStorage, alreadyInLibrary, storageKey };
         }
 
+        /* A to Z Check for Cut Audio + Tag */
         if (pendingCutAudioData) {
             const clip = pendingCutAudioData;
-            const alreadyInLibrary = tracks.some(t =>
-                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
-                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
-            );
-            const storageKey = `cut_${clip.name.trim().toLowerCase()}_${clip.artist.trim().toLowerCase()}_${clip.wavBuffer.byteLength}`;
+            const clipSize = clip.wavBuffer.byteLength;
+            const clipStart = Number(clip.startSec || 0).toFixed(2);
+            const clipEnd = Number(clip.endSec || 0).toFixed(2);
+            const fullClipSig = `${buildFullTagSignature(clip)}|s:${clipStart}|e:${clipEnd}|sz:${clipSize}`;
+
+            const alreadyInLibrary = tracks.some(t => {
+                const sameCore =
+                    (t.name || "").trim().toLowerCase() === clip.name.trim().toLowerCase() &&
+                    (t.artist || "").trim().toLowerCase() === clip.artist.trim().toLowerCase() &&
+                    (t.fileSize || 0) === clipSize;
+                if (!sameCore) return false;
+
+                const sameDetails =
+                    (t.album || "").trim().toLowerCase() === clip.album.trim().toLowerCase() &&
+                    (t.year || "").trim() === clip.year.trim() &&
+                    (t.genre || "").trim().toLowerCase() === clip.genre.trim().toLowerCase() &&
+                    (t.cover || "none") === (clip.cover || "none");
+                return sameDetails;
+            });
+
+            const storageKey = `cut_atoz_${fullClipSig}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
             return { alreadyInStorage, alreadyInLibrary, storageKey };
@@ -4777,7 +4809,9 @@
                 album: target.album || "Cut Songs",
                 year: target.year || "",
                 genre: target.genre || "",
-                cover: target.cover || null
+                cover: target.cover || null,
+                startSec: sSec,
+                endSec: eSec
             };
 
             closeCutterModal();
@@ -4810,8 +4844,7 @@
             openSaveDestModal();
         }
     }
-
-    async function confirmFinalSaveDestinations() {
+        async function confirmFinalSaveDestinations() {
         if (!pendingCutAudioData && !pendingDirectTagEditData) return;
         const { storage, library } = saveDestChoices;
         if (!storage && !library) {
