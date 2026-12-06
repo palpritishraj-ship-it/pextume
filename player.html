@@ -882,7 +882,7 @@
             letter-spacing: 0.3px;
             white-space: nowrap;
         }
-               .library-page {
+                .library-page {
             position: fixed;
             inset: 0;
             width: 100%;
@@ -1323,7 +1323,7 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                 .drawer-overlay {
+            .drawer-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.58);
@@ -1690,6 +1690,20 @@
         .save-target-row.checked { border-color: var(--accent-color); background: rgba(255, 255, 255, 0.11); }
         .save-target-row.checked .save-check-box { background: var(--accent-color); border-color: var(--accent-color); }
 
+        .save-target-row.already-saved {
+            opacity: 0.48;
+            filter: blur(0.4px);
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .save-already-sub {
+            font-size: 0.72rem;
+            color: #fbbf24;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
         .group-card {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1837,7 +1851,7 @@
     </style>
 </head>
 <body>
-    <div class="mobile-shell">
+     <div class="mobile-shell">
     <div class="app-screen" id="fullPlayerScreen">
         <div class="top-header">
             <button class="icon-btn" onclick="openLibrary('all')" title="Music Library">
@@ -2139,7 +2153,7 @@
         </div>
     </div>
 </div>
-<div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
+   <div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
             <h3 id="quickDrawerTitle">Playing Queue (0)</h3>
@@ -2207,20 +2221,26 @@
             <button class="icon-btn" onclick="closeSaveDestModal()">✕</button>
         </div>
 
-        <div class="save-target-row checked" id="destRowStorage" onclick="toggleSaveDestCheck('storage')">
+        <div class="save-target-row" id="destRowStorage" onclick="toggleSaveDestCheck('storage')">
             <div class="save-target-left">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span>Mobile Storage</span>
+                <div>
+                    <div>Mobile Storage</div>
+                    <div class="save-already-sub" id="destSubStorage" style="display:none;">This song already added</div>
+                </div>
             </div>
-            <div class="save-check-box" id="destCheckStorage">✓</div>
+            <div class="save-check-box" id="destCheckStorage"></div>
         </div>
 
-        <div class="save-target-row checked" id="destRowLibrary" onclick="toggleSaveDestCheck('library')">
+        <div class="save-target-row" id="destRowLibrary" onclick="toggleSaveDestCheck('library')">
             <div class="save-target-left">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <span>Music Library</span>
+                <div>
+                    <div>Music Library</div>
+                    <div class="save-already-sub" id="destSubLibrary" style="display:none;">This song already added</div>
+                </div>
             </div>
-            <div class="save-check-box" id="destCheckLibrary">✓</div>
+            <div class="save-check-box" id="destCheckLibrary"></div>
         </div>
 
         <button class="sleep-set-btn" style="width:100%; margin-top:4px;" onclick="confirmFinalSaveDestinations()">Save</button>
@@ -4601,7 +4621,121 @@
         let pendingCutAudioData = null;
     let pendingDirectTagEditData = null;
     let isEditingCutClipTag = false;
-    let saveDestChoices = { storage: true, library: true };
+    let saveDestChoices = { storage: false, library: false };
+    let saveDestAvailability = { storage: true, library: true };
+
+    function getDownloadedStorageKeys() {
+        try {
+            return new Set(JSON.parse(localStorage.getItem('downloadedStorageKeys_V1') || '[]'));
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function markDownloadedToStorage(key) {
+        if (!key) return;
+        const set = getDownloadedStorageKeys();
+        set.add(key);
+        localStorage.setItem('downloadedStorageKeys_V1', JSON.stringify(Array.from(set)));
+    }
+
+    function evaluateSaveAvailability() {
+        const downloadedKeys = getDownloadedStorageKeys();
+
+        if (pendingDirectTagEditData) {
+            const edit = pendingDirectTagEditData;
+            const song = tracks[edit.trackIndex];
+            if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
+
+            const isUnchangedInLibrary =
+                (song.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
+                (song.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase() &&
+                (song.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
+                (song.year || "").trim() === edit.year.trim() &&
+                (song.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
+                (song.cover || null) === (edit.cover || null);
+
+            const matchesAnotherInLibrary = tracks.some((t, i) =>
+                i !== edit.trackIndex &&
+                t.name.trim().toLowerCase() === edit.name.trim().toLowerCase() &&
+                t.artist.trim().toLowerCase() === edit.artist.trim().toLowerCase()
+            );
+
+            const alreadyInLibrary = isUnchangedInLibrary || matchesAnotherInLibrary;
+            const storageKey = `tag_${edit.name.trim().toLowerCase()}_${edit.artist.trim().toLowerCase()}_${song.fileSize || 0}`;
+            const alreadyInStorage = downloadedKeys.has(storageKey);
+
+            return { alreadyInStorage, alreadyInLibrary, storageKey };
+        }
+
+        if (pendingCutAudioData) {
+            const clip = pendingCutAudioData;
+            const alreadyInLibrary = tracks.some(t =>
+                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
+                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
+            );
+            const storageKey = `cut_${clip.name.trim().toLowerCase()}_${clip.artist.trim().toLowerCase()}_${clip.wavBuffer.byteLength}`;
+            const alreadyInStorage = downloadedKeys.has(storageKey);
+
+            return { alreadyInStorage, alreadyInLibrary, storageKey };
+        }
+
+        return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
+    }
+
+    function openSaveDestModal() {
+        const status = evaluateSaveAvailability();
+
+        if (status.alreadyInStorage && status.alreadyInLibrary) {
+            pendingCutAudioData = null;
+            pendingDirectTagEditData = null;
+            showStatusNotification("This song already added", true);
+            return;
+        }
+
+        saveDestAvailability = {
+            storage: !status.alreadyInStorage,
+            library: !status.alreadyInLibrary
+        };
+
+        saveDestChoices = {
+            storage: saveDestAvailability.storage,
+            library: saveDestAvailability.library
+        };
+
+        syncSaveDestCheckboxesUI();
+        requestAnimationFrame(() => document.getElementById('saveDestDrawer').classList.add('open'));
+    }
+
+    function closeSaveDestModal() {
+        document.getElementById('saveDestDrawer').classList.remove('open');
+    }
+
+    function toggleSaveDestCheck(key) {
+        if (!saveDestAvailability[key]) return;
+        saveDestChoices[key] = !saveDestChoices[key];
+        syncSaveDestCheckboxesUI();
+    }
+
+    function syncSaveDestCheckboxesUI() {
+        const items = [
+            { key: 'storage', row: 'destRowStorage', box: 'destCheckStorage', sub: 'destSubStorage' },
+            { key: 'library', row: 'destRowLibrary', box: 'destCheckLibrary', sub: 'destSubLibrary' }
+        ];
+
+        items.forEach(item => {
+            const available = saveDestAvailability[item.key];
+            const active = available && saveDestChoices[item.key];
+            const rowEl = document.getElementById(item.row);
+            const boxEl = document.getElementById(item.box);
+            const subEl = document.getElementById(item.sub);
+
+            rowEl.classList.toggle('already-saved', !available);
+            rowEl.classList.toggle('checked', active);
+            boxEl.innerText = active ? '✓' : '';
+            subEl.style.display = available ? 'none' : 'block';
+        });
+    }
 
     async function exportRingtoneWav() {
         if (!wfDecodedBuffer || tracks.length === 0) return;
@@ -4677,33 +4811,6 @@
         }
     }
 
-    function openSaveDestModal() {
-        saveDestChoices = { storage: true, library: true };
-        syncSaveDestCheckboxesUI();
-        requestAnimationFrame(() => document.getElementById('saveDestDrawer').classList.add('open'));
-    }
-
-    function closeSaveDestModal() {
-        document.getElementById('saveDestDrawer').classList.remove('open');
-    }
-
-    function toggleSaveDestCheck(key) {
-        saveDestChoices[key] = !saveDestChoices[key];
-        syncSaveDestCheckboxesUI();
-    }
-
-    function syncSaveDestCheckboxesUI() {
-        const map = [
-            { key: 'storage', row: 'destRowStorage', box: 'destCheckStorage' },
-            { key: 'library', row: 'destRowLibrary', box: 'destCheckLibrary' }
-        ];
-        map.forEach(m => {
-            const active = saveDestChoices[m.key];
-            document.getElementById(m.row).classList.toggle('checked', active);
-            document.getElementById(m.box).innerText = active ? '✓' : '';
-        });
-    }
-
     async function confirmFinalSaveDestinations() {
         if (!pendingCutAudioData && !pendingDirectTagEditData) return;
         const { storage, library } = saveDestChoices;
@@ -4712,7 +4819,9 @@
             return;
         }
 
+        const status = evaluateSaveAvailability();
         closeSaveDestModal();
+        const savedTargets = [];
 
         if (pendingDirectTagEditData) {
             const edit = pendingDirectTagEditData;
@@ -4720,26 +4829,7 @@
             const song = tracks[edit.trackIndex];
             if (!song) return;
 
-            if (library) {
-                const isUnchanged =
-                    (song.name || "").trim().toLowerCase() === edit.name.trim().toLowerCase() &&
-                    (song.artist || "").trim().toLowerCase() === edit.artist.trim().toLowerCase() &&
-                    (song.album || "").trim().toLowerCase() === edit.album.trim().toLowerCase() &&
-                    (song.year || "").trim() === edit.year.trim() &&
-                    (song.genre || "").trim().toLowerCase() === edit.genre.trim().toLowerCase() &&
-                    (song.cover || null) === (edit.cover || null);
-
-                const matchesAnotherSong = tracks.some((t, i) =>
-                    i !== edit.trackIndex &&
-                    t.name.trim().toLowerCase() === edit.name.trim().toLowerCase() &&
-                    t.artist.trim().toLowerCase() === edit.artist.trim().toLowerCase()
-                );
-
-                if (isUnchanged || matchesAnotherSong) {
-                    showStatusNotification("This song already added", true);
-                    return;
-                }
-
+            if (library && saveDestAvailability.library) {
                 song.name = edit.name;
                 song.artist = edit.artist;
                 song.album = edit.album;
@@ -4755,8 +4845,12 @@
                     store.get(song.id).onsuccess = (e) => {
                         const record = e.target.result;
                         if (record) {
-                            record.name = song.name; record.artist = song.artist; record.album = song.album;
-                            record.year = song.year; record.genre = song.genre; record.cover = song.cover;
+                            record.name = song.name;
+                            record.artist = song.artist;
+                            record.album = song.album;
+                            record.year = song.year;
+                            record.genre = song.genre;
+                            record.cover = song.cover;
                             store.put(record);
                         }
                     };
@@ -4774,9 +4868,10 @@
 
                 renderLibraryContent();
                 if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+                savedTargets.push("Music Library");
             }
 
-            if (storage && db) {
+            if (storage && saveDestAvailability.storage && db) {
                 const rec = await new Promise((res) => {
                     db.transaction("songs", "readonly").objectStore("songs").get(song.id).onsuccess = (e) => res(e.target.result);
                 });
@@ -4791,87 +4886,74 @@
                     a.download = safeName;
                     a.click();
                     setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+                    markDownloadedToStorage(status.storageKey);
+                    savedTargets.push("Mobile Storage");
                 }
             }
 
-            const saved = [];
-            if (storage) saved.push("Mobile Storage");
-            if (library) saved.push("Music Library");
-            const msg = `Saved to ${saved.join(" & ")}`;
-            if (storage) setTimeout(() => showStatusNotification(msg), 1200);
-            else showStatusNotification(msg);
+            if (savedTargets.length > 0) {
+                showStatusNotification(`Saved to ${savedTargets.join(" & ")}`);
+            } else {
+                showStatusNotification("This song already added", true);
+            }
             return;
         }
 
         const clip = pendingCutAudioData;
+        pendingCutAudioData = null;
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
 
-        if (library) {
-            const isDuplicateCut = tracks.some(t =>
-                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
-                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
-            );
-            if (isDuplicateCut && !storage) {
-                showStatusNotification("This song already added", true);
-                pendingCutAudioData = null;
-                return;
-            }
-        }
-
-        if (storage) {
+        if (storage && saveDestAvailability.storage) {
             const url = URL.createObjectURL(clip.blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = safeName;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
+            markDownloadedToStorage(status.storageKey);
+            savedTargets.push("Mobile Storage");
         }
 
-        let addedToLibrary = false;
-        if (library && db) {
-            const isDuplicateCut = tracks.some(t =>
-                t.name.trim().toLowerCase() === clip.name.trim().toLowerCase() &&
-                (t.fileSize === clip.wavBuffer.byteLength || t.artist.trim().toLowerCase() === clip.artist.trim().toLowerCase())
-            );
-            if (!isDuplicateCut) {
-                await new Promise((res) => {
-                    const tx = db.transaction("songs", "readwrite");
-                    tx.objectStore("songs").add({
-                        name: clip.name, artist: clip.artist, album: clip.album,
-                        year: clip.year, genre: clip.genre, cover: clip.cover,
-                        fav: false, fileSize: clip.wavBuffer.byteLength,
-                        audioData: clip.wavBuffer, mimeType: 'audio/wav'
-                    }).onsuccess = (ev) => {
-                        tracks.push({
-                            id: ev.target.result, name: clip.name, artist: clip.artist, album: clip.album,
-                            year: clip.year, genre: clip.genre, cover: clip.cover, fav: false,
-                            fileSize: clip.wavBuffer.byteLength, mimeType: 'audio/wav',
-                            url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
-                        });
-                        addedToLibrary = true;
-                        res();
-                    };
-                });
-                renderLibraryContent();
-            } else if (!storage) {
-                showStatusNotification("This song already added", true);
-                pendingCutAudioData = null;
-                return;
-            }
+        if (library && saveDestAvailability.library && db) {
+            await new Promise((res) => {
+                const tx = db.transaction("songs", "readwrite");
+                tx.objectStore("songs").add({
+                    name: clip.name,
+                    artist: clip.artist,
+                    album: clip.album,
+                    year: clip.year,
+                    genre: clip.genre,
+                    cover: clip.cover,
+                    fav: false,
+                    fileSize: clip.wavBuffer.byteLength,
+                    audioData: clip.wavBuffer,
+                    mimeType: 'audio/wav'
+                }).onsuccess = (ev) => {
+                    tracks.push({
+                        id: ev.target.result,
+                        name: clip.name,
+                        artist: clip.artist,
+                        album: clip.album,
+                        year: clip.year,
+                        genre: clip.genre,
+                        cover: clip.cover,
+                        fav: false,
+                        fileSize: clip.wavBuffer.byteLength,
+                        mimeType: 'audio/wav',
+                        url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
+                    });
+                    res();
+                };
+            });
+            renderLibraryContent();
+            savedTargets.push("Music Library");
         }
 
-        const saved = [];
-        if (storage) saved.push("Mobile Storage");
-        if (addedToLibrary) saved.push("Music Library");
-
-        if (saved.length === 0) {
-            showStatusNotification("This song already added", true);
+        if (savedTargets.length > 0) {
+            showStatusNotification(`Saved to ${savedTargets.join(" & ")}`);
         } else {
-            const finalMsg = `Saved to ${saved.join(" & ")}`;
-            if (storage) setTimeout(() => showStatusNotification(finalMsg), 1200);
-            else showStatusNotification(finalMsg);
+            showStatusNotification("This song already added", true);
         }
-        pendingCutAudioData = null;
     }
 
     let editingTagTrackIndex = -1;
