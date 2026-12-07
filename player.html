@@ -4932,7 +4932,7 @@
                     a.download = safeName;
                     a.click();
                     setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
-                    markDownloadedToStorage(status.storageKey);
+                    if (status && status.storageKey) markDownloadedToStorage(status.storageKey);
                     savedTargets.push("Mobile Storage");
                 }
             }
@@ -4945,21 +4945,25 @@
 
         const clip = pendingCutAudioData;
         pendingCutAudioData = null;
-        const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
-        const clipDur = getClipDurationSeconds(clip);
+        if (!clip) return;
 
-        if (storage && saveDestAvailability.storage) {
+        const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
+        const clipDur = typeof getClipDurationSeconds === 'function'
+            ? getClipDurationSeconds(clip)
+            : Math.max(0, Number(((clip.endSec || 0) - (clip.startSec || 0)).toFixed(2)));
+
+        if (storage && (saveDestAvailability.storage || !status || !status.alreadyInStorage)) {
             const url = URL.createObjectURL(clip.blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = safeName;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            markDownloadedToStorage(status.storageKey);
+            if (status && status.storageKey) markDownloadedToStorage(status.storageKey);
             savedTargets.push("Mobile Storage");
         }
 
-        if (library && saveDestAvailability.library && db) {
+        if (library && db && (saveDestAvailability.library || !status || !status.alreadyInLibrary)) {
             await new Promise((res) => {
                 const tx = db.transaction("songs", "readwrite");
                 tx.objectStore("songs").add({
@@ -4993,6 +4997,7 @@
                 };
             });
             renderLibraryContent();
+            if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
             savedTargets.push("Music Library");
         }
 
@@ -5108,7 +5113,7 @@
 
         closeTagEditor();
         openSaveDestModal();
-    } 
+    }    
 </script>
 
 </body>
