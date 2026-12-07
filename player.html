@@ -4631,7 +4631,7 @@
     function closeSongInfoModal() {
         document.getElementById('songInfoDrawer').classList.remove('open');
     }
-      let pendingCutAudioData = null;
+          let pendingCutAudioData = null;
     let pendingDirectTagEditData = null;
     let isEditingCutClipTag = false;
     let saveDestChoices = { storage: false, library: false };
@@ -4698,7 +4698,7 @@
             };
         }
 
-        /* Cut Audio check: find matching existing cut clip so tags update instead of duplicating */
+        /* Cut Audio check: blur Music Library if already saved & not tag-edited; allow update when tagEdited is true */
         if (pendingCutAudioData) {
             const clip = pendingCutAudioData;
             const clipSize = Number(clip.wavBuffer ? clip.wavBuffer.byteLength : 0);
@@ -4714,12 +4714,13 @@
                 return false;
             }) || null;
 
+            const alreadyInLibrary = Boolean(existingCutSong) && !clip.tagEdited;
             const storageKey = `cut_${sSec}_${eSec}_${clipDur}_${clipSize}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
             return {
                 alreadyInStorage,
-                alreadyInLibrary: false,
+                alreadyInLibrary,
                 storageKey,
                 existingCutSong
             };
@@ -4824,7 +4825,8 @@
                 cover: target.cover || null,
                 startSec: sSec,
                 endSec: eSec,
-                cutDuration: Number((eSec - sSec).toFixed(2))
+                cutDuration: Number((eSec - sSec).toFixed(2)),
+                tagEdited: false
             };
 
             closeCutterModal();
@@ -4843,6 +4845,7 @@
         if (!pendingCutAudioData) return;
 
         if (wantsChange) {
+            pendingCutAudioData.tagEdited = true;
             isEditingCutClipTag = true;
             editingTagTrackIndex = -1;
             tempTagCoverDataUrl = pendingCutAudioData.cover;
@@ -4854,10 +4857,11 @@
             updateTagCoverPreviewUI(tempTagCoverDataUrl);
             requestAnimationFrame(() => document.getElementById('tagEditorDrawer').classList.add('open'));
         } else {
+            pendingCutAudioData.tagEdited = false;
             openSaveDestModal();
         }
     }
-         async function confirmFinalSaveDestinations() {
+        async function confirmFinalSaveDestinations() {
         if (!pendingCutAudioData && !pendingDirectTagEditData) return;
         const { storage, library } = saveDestChoices;
         if (!storage && !library) {
@@ -4950,7 +4954,7 @@
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
         const clipDur = getClipDurationSeconds(clip);
 
-        if (storage && (saveDestAvailability.storage || !status || !status.alreadyInStorage)) {
+        if (storage && saveDestAvailability.storage) {
             const url = URL.createObjectURL(clip.blob);
             const a = document.createElement('a');
             a.href = url;
@@ -4961,7 +4965,7 @@
             savedTargets.push("Mobile Storage");
         }
 
-        if (library && db && (saveDestAvailability.library || !status || !status.alreadyInLibrary)) {
+        if (library && saveDestAvailability.library && db) {
             const existingCut = status && status.existingCutSong;
 
             if (existingCut) {
@@ -5149,7 +5153,7 @@
 
         closeTagEditor();
         openSaveDestModal();
-    } 
+    }
 </script>
 
 </body>
