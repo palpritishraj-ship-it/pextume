@@ -4631,7 +4631,7 @@
     function closeSongInfoModal() {
         document.getElementById('songInfoDrawer').classList.remove('open');
     }
-          let pendingCutAudioData = null;
+         let pendingCutAudioData = null;
     let pendingDirectTagEditData = null;
     let isEditingCutClipTag = false;
     let saveDestChoices = { storage: false, library: false };
@@ -4678,7 +4678,7 @@
         if (pendingDirectTagEditData) {
             const edit = pendingDirectTagEditData;
             const song = tracks[edit.trackIndex];
-            if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '', existingCutSong: null };
+            if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
 
             const songSize = Number(song.fileSize || 0);
             const songDur = Number(
@@ -4693,12 +4693,11 @@
             return {
                 alreadyInStorage: false,
                 alreadyInLibrary: false,
-                storageKey,
-                existingCutSong: null
+                storageKey
             };
         }
 
-        /* Cut Audio check: blur Music Library if already saved & not tag-edited; allow update when tagEdited is true */
+        /* Cut Audio duplicate check by size, duration & cut range */
         if (pendingCutAudioData) {
             const clip = pendingCutAudioData;
             const clipSize = Number(clip.wavBuffer ? clip.wavBuffer.byteLength : 0);
@@ -4706,27 +4705,19 @@
             const eSec = Number(clip.endSec || 0).toFixed(2);
             const clipDur = getClipDurationSeconds(clip).toFixed(2);
 
-            const existingCutSong = tracks.find(t => {
+            const alreadyInLibrary = tracks.some(t => {
                 const tSize = Number(t.fileSize || 0);
                 const tDur = Number(t.duration || 0).toFixed(2);
-                if (clipSize > 0 && tSize === clipSize) return true;
-                if (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize) return true;
-                return false;
-            }) || null;
+                return (clipSize > 0 && tSize === clipSize) || (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize);
+            });
 
-            const alreadyInLibrary = Boolean(existingCutSong) && !clip.tagEdited;
             const storageKey = `cut_${sSec}_${eSec}_${clipDur}_${clipSize}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
-            return {
-                alreadyInStorage,
-                alreadyInLibrary,
-                storageKey,
-                existingCutSong
-            };
+            return { alreadyInStorage, alreadyInLibrary, storageKey };
         }
 
-        return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '', existingCutSong: null };
+        return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
     }
 
     function openSaveDestModal() {
@@ -4825,8 +4816,7 @@
                 cover: target.cover || null,
                 startSec: sSec,
                 endSec: eSec,
-                cutDuration: Number((eSec - sSec).toFixed(2)),
-                tagEdited: false
+                cutDuration: Number((eSec - sSec).toFixed(2))
             };
 
             closeCutterModal();
@@ -4845,7 +4835,6 @@
         if (!pendingCutAudioData) return;
 
         if (wantsChange) {
-            pendingCutAudioData.tagEdited = true;
             isEditingCutClipTag = true;
             editingTagTrackIndex = -1;
             tempTagCoverDataUrl = pendingCutAudioData.cover;
@@ -4857,7 +4846,6 @@
             updateTagCoverPreviewUI(tempTagCoverDataUrl);
             requestAnimationFrame(() => document.getElementById('tagEditorDrawer').classList.add('open'));
         } else {
-            pendingCutAudioData.tagEdited = false;
             openSaveDestModal();
         }
     }
@@ -4936,7 +4924,7 @@
                     a.download = safeName;
                     a.click();
                     setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
-                    if (status && status.storageKey) markDownloadedToStorage(status.storageKey);
+                    markDownloadedToStorage(status.storageKey);
                     savedTargets.push("Mobile Storage");
                 }
             }
@@ -4949,8 +4937,6 @@
 
         const clip = pendingCutAudioData;
         pendingCutAudioData = null;
-        if (!clip) return;
-
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
         const clipDur = getClipDurationSeconds(clip);
 
@@ -4961,50 +4947,28 @@
             a.download = safeName;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            if (status && status.storageKey) markDownloadedToStorage(status.storageKey);
+            markDownloadedToStorage(status.storageKey);
             savedTargets.push("Mobile Storage");
         }
 
         if (library && saveDestAvailability.library && db) {
-            const existingCut = status && status.existingCutSong;
-
-            if (existingCut) {
-                existingCut.name = clip.name;
-                existingCut.artist = clip.artist;
-                existingCut.album = clip.album;
-                existingCut.year = clip.year;
-                existingCut.genre = clip.genre;
-                existingCut.cover = clip.cover;
-                existingCut.duration = clipDur;
-
-                const store = db.transaction("songs", "readwrite").objectStore("songs");
-                store.get(existingCut.id).onsuccess = (e) => {
-                    const record = e.target.result;
-                    if (record) {
-                        record.name = existingCut.name;
-                        record.artist = existingCut.artist;
-                        record.album = existingCut.album;
-                        record.year = existingCut.year;
-                        record.genre = existingCut.genre;
-                        record.cover = existingCut.cover;
-                        record.duration = existingCut.duration;
-                        store.put(record);
-                    }
-                };
-
-                const existingIdx = tracks.findIndex(t => t.id === existingCut.id);
-                if (existingIdx !== -1 && existingIdx === currentIndex) {
-                    setSongTitle(existingCut.name);
-                    artistNameEl.innerText = existingCut.artist;
-                    miniArtistName.innerText = existingCut.artist;
-                    updateAllThemeCovers(existingCut.cover);
-                    applyCoverThemeColor(existingCut.cover);
-                    updateMediaSession();
-                }
-            } else {
-                await new Promise((res) => {
-                    const tx = db.transaction("songs", "readwrite");
-                    tx.objectStore("songs").add({
+            await new Promise((res) => {
+                const tx = db.transaction("songs", "readwrite");
+                tx.objectStore("songs").add({
+                    name: clip.name,
+                    artist: clip.artist,
+                    album: clip.album,
+                    year: clip.year,
+                    genre: clip.genre,
+                    cover: clip.cover,
+                    duration: clipDur,
+                    fav: false,
+                    fileSize: clip.wavBuffer.byteLength,
+                    audioData: clip.wavBuffer,
+                    mimeType: 'audio/wav'
+                }).onsuccess = (ev) => {
+                    tracks.push({
+                        id: ev.target.result,
                         name: clip.name,
                         artist: clip.artist,
                         album: clip.album,
@@ -5014,30 +4978,13 @@
                         duration: clipDur,
                         fav: false,
                         fileSize: clip.wavBuffer.byteLength,
-                        audioData: clip.wavBuffer,
-                        mimeType: 'audio/wav'
-                    }).onsuccess = (ev) => {
-                        tracks.push({
-                            id: ev.target.result,
-                            name: clip.name,
-                            artist: clip.artist,
-                            album: clip.album,
-                            year: clip.year,
-                            genre: clip.genre,
-                            cover: clip.cover,
-                            duration: clipDur,
-                            fav: false,
-                            fileSize: clip.wavBuffer.byteLength,
-                            mimeType: 'audio/wav',
-                            url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
-                        });
-                        res();
-                    };
-                });
-            }
-
+                        mimeType: 'audio/wav',
+                        url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
+                    });
+                    res();
+                };
+            });
             renderLibraryContent();
-            if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
             savedTargets.push("Music Library");
         }
 
@@ -5157,4 +5104,4 @@
 </script>
 
 </body>
-</html>
+</html> 
