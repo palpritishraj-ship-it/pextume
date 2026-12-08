@@ -2795,7 +2795,7 @@
         clearTimeout(window.tipTimer);
         window.tipTimer = setTimeout(() => modeTooltip.classList.remove('show'), 1200);
     }
-        const MUSIC_LIBRARY_MAX_MB = 500;
+           const MUSIC_LIBRARY_MAX_MB = 1024; // 1 GB
     const MUSIC_LIBRARY_MAX_BYTES = MUSIC_LIBRARY_MAX_MB * 1024 * 1024;
 
     function getLibraryUsedBytes() {
@@ -2806,11 +2806,35 @@
         return (getLibraryUsedBytes() + Number(incomingBytes || 0)) <= MUSIC_LIBRARY_MAX_BYTES;
     }
 
-    function showLibraryStorageLimitInfo() {
-        const usedMB = (getLibraryUsedBytes() / (1024 * 1024)).toFixed(1);
-        showStatusNotification(`Limit: ${MUSIC_LIBRARY_MAX_MB} MB (${usedMB} MB used)`);
+    function updateStorageLimitModalUI() {
+        const usedBytes = getLibraryUsedBytes();
+        const usedMB = usedBytes / (1024 * 1024);
+        const percent = Math.min(100, (usedBytes / MUSIC_LIBRARY_MAX_BYTES) * 100);
+
+        const fillEl = document.getElementById('storageBarFill');
+        const usedEl = document.getElementById('storageUsedText');
+        const limitEl = document.getElementById('storageLimitText');
+
+        if (fillEl) {
+            fillEl.style.width = `${percent.toFixed(1)}%`;
+            fillEl.classList.toggle('full', percent >= 95);
+        }
+        if (usedEl) {
+            usedEl.innerText = `${usedMB.toFixed(1)} MB used`;
+        }
+        if (limitEl) {
+            limitEl.innerText = `Limit: 1 GB`;
+        }
     }
 
+    function showLibraryStorageLimitInfo() {
+        updateStorageLimitModalUI();
+        requestAnimationFrame(() => document.getElementById('storageLimitDrawer').classList.add('open'));
+    }
+
+    function closeStorageLimitModal() {
+        document.getElementById('storageLimitDrawer').classList.remove('open');
+    }
     const request = indexedDB.open("VinylMusicPlayerDB_V3", 1);
     request.onupgradeneeded = (e) => {
         db = e.target.result;
