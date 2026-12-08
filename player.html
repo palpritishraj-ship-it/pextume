@@ -41,7 +41,8 @@
             display: flex;
             justify-content: center;
         }
-                .mobile-shell {
+
+        .mobile-shell {
             position: fixed;
             inset: 0;
             width: 100%;
@@ -134,15 +135,14 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 0;
-            overflow: hidden;
+            height: 22px;
+            margin-top: 2px;
             opacity: 0;
-            transition: height 0.2s ease, opacity 0.2s ease, margin-top 0.2s ease;
+            pointer-events: none;
+            transition: opacity 0.16s ease;
         }
 
         .artist-upload-spinner-wrap.active {
-            height: 22px;
-            margin-top: 4px;
             opacity: 1;
         }
 
@@ -153,6 +153,7 @@
             border: 2.3px solid rgba(255, 255, 255, 0.22);
             border-top-color: var(--accent-color);
             animation: toastSpinRing 0.75s linear infinite;
+            will-change: transform;
         }
 
         .hold-speed-badge {
@@ -185,7 +186,8 @@
         #fileInput, #tagCoverInput {
             display: none;
         }
-                .center-stage {
+
+        .center-stage {
             position: relative;
             width: 315px;
             height: 300px;
@@ -319,7 +321,8 @@
             transform: scale(0.84) rotateY(22deg) !important;
             opacity: 0.45 !important;
         }
-                .vis-layout {
+
+        .vis-layout {
             flex-direction: column;
             gap: 18px;
         }
@@ -432,7 +435,8 @@
             border-radius: 50%;
             background: #334155;
         }
-                .party-stage {
+
+        .party-stage {
             width: 100%;
             height: 100%;
             position: relative;
@@ -674,7 +678,8 @@
             background: radial-gradient(circle, #cbd5e1 20%, #475569 80%);
             border: 1.5px solid #1e293b;
         }
-                .seek-section { margin-top: 8px; }
+
+        .seek-section { margin-top: 8px; }
 
         .seek-bar {
             width: 100%;
@@ -907,7 +912,8 @@
             letter-spacing: 0.3px;
             white-space: nowrap;
         }
-                .library-page {
+
+        .library-page {
             position: fixed;
             inset: 0;
             width: 100%;
@@ -1121,6 +1127,23 @@
         }
 
         .lib-tabs::-webkit-scrollbar { display: none; }
+
+        .lib-upload-spinner-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 0;
+            overflow: hidden;
+            opacity: 0;
+            background: #12142b;
+            transition: height 0.18s ease, opacity 0.18s ease;
+        }
+
+        .lib-upload-spinner-wrap.active {
+            height: 28px;
+            opacity: 1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
 
         .tab-btn {
             background: rgba(255, 255, 255, 0.06);
@@ -1349,7 +1372,8 @@
 
         .f-icon-btn:active { background: rgba(255, 255, 255, 0.16); }
         .f-icon-btn.danger { color: #fb7185; }
-                .drawer-overlay {
+
+        .drawer-overlay {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.58);
@@ -1924,7 +1948,7 @@
     </style>
 </head>
 <body>
-        <div class="mobile-shell">
+    <div class="mobile-shell">
     <div class="app-screen" id="fullPlayerScreen">
         <div class="top-header">
             <button class="icon-btn" onclick="openLibrary('all')" title="Music Library">
@@ -2194,6 +2218,10 @@
             <button class="tab-btn" id="tab-folders" onclick="switchLibTab('folders')">Folders</button>
         </div>
 
+        <div class="lib-upload-spinner-wrap" id="libUploadSpinnerWrap">
+            <span class="artist-round-spinner"></span>
+        </div>
+
         <div class="lib-content" id="libContent"></div>
 
         <div class="mini-player-bar" id="miniPlayerBar" onclick="closeLibrary()">
@@ -2229,7 +2257,8 @@
         </div>
     </div>
     </div>
-    <div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
+
+<div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
             <h3 id="quickDrawerTitle">Playing Queue (0)</h3>
@@ -2363,6 +2392,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
     </button>
 </div>
+
 <div class="drawer-overlay" id="chooseFolderDrawer" onclick="closeChooseFolderOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
@@ -2602,7 +2632,7 @@
 
 <audio id="audioPlayer" preload="auto" controlsList="nodownload"></audio>
 <script>
-        (function setupOfflinePWA() {
+    (function setupOfflinePWA() {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js', { scope: '/player.html', updateViaCache: 'none' })
                 .then((reg) => { reg.update(); })
@@ -2824,7 +2854,8 @@
         fileInput.value = '';
         fileInput.click();
     }
-        const MUSIC_LIBRARY_MAX_MB = 1024; // 1 GB
+
+    const MUSIC_LIBRARY_MAX_MB = 1024; // 1 GB
     const MUSIC_LIBRARY_MAX_BYTES = MUSIC_LIBRARY_MAX_MB * 1024 * 1024;
 
     function getLibraryUsedBytes() {
@@ -2962,9 +2993,33 @@
         } catch (e) {}
         return result;
     }
-        function setArtistUploadSpinner(active) {
-        const wrap = document.getElementById('artistUploadSpinnerWrap');
-        if (wrap) wrap.classList.toggle('active', Boolean(active));
+
+    function setArtistUploadSpinner(active) {
+        const isOn = Boolean(active);
+        const playerWrap = document.getElementById('artistUploadSpinnerWrap');
+        const libWrap = document.getElementById('libUploadSpinnerWrap');
+        if (playerWrap) playerWrap.classList.toggle('active', isOn);
+        if (libWrap) libWrap.classList.toggle('active', isOn);
+    }
+
+    function isSameSongOrTaggedDuplicate(existingTrack, meta, incomingByteLength) {
+        const sameSize = incomingByteLength > 0 && Number(existingTrack.fileSize || 0) === incomingByteLength;
+
+        const cleanIncomingTitle = (meta.title || "").replace(/\s*\(Edited\)\s*$/i, "").trim().toLowerCase();
+        const cleanExistingTitle = (existingTrack.name || "").replace(/\s*\(Edited\)\s*$/i, "").trim().toLowerCase();
+        const sameTitle = Boolean(cleanIncomingTitle) && cleanIncomingTitle === cleanExistingTitle;
+
+        const sameArtist = (existingTrack.artist || "").trim().toLowerCase() === (meta.artist || "").trim().toLowerCase();
+        const sameAlbum = (existingTrack.album || "").trim().toLowerCase() === (meta.album || "").trim().toLowerCase();
+        const sameYear = (existingTrack.year || "").trim() === (meta.year || "").trim();
+        const sameGenre = (existingTrack.genre || "").trim().toLowerCase() === (meta.genre || "").trim().toLowerCase();
+        const sameCover = (existingTrack.cover || null) === (meta.cover || null);
+
+        if (sameSize) return true;
+        if (sameTitle && (sameArtist || sameAlbum || sameYear || sameGenre || sameCover)) {
+            return true;
+        }
+        return false;
     }
 
     function showStatusNotification(message, isWarning = false, suffixText = "") {
@@ -3032,10 +3087,7 @@
             for (const file of files) {
                 const arrayBuffer = await file.arrayBuffer();
                 const meta = extractMetadataOffline(arrayBuffer, file.name);
-                const isDuplicate = tracks.some(t =>
-                    t.name.trim().toLowerCase() === meta.title.trim().toLowerCase() &&
-                    (t.fileSize === arrayBuffer.byteLength || t.artist.trim().toLowerCase() === meta.artist.trim().toLowerCase())
-                );
+                const isDuplicate = tracks.some(t => isSameSongOrTaggedDuplicate(t, meta, arrayBuffer.byteLength));
                 if (isDuplicate) { duplicateCount++; continue; }
 
                 if (!canAddBytesToLibrary(arrayBuffer.byteLength)) {
@@ -3083,7 +3135,8 @@
             fileInput.value = '';
         }
     });
-        function formatTime(seconds) {
+
+    function formatTime(seconds) {
         if (isNaN(seconds)) return "00:00";
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -3265,7 +3318,8 @@
             nextTrack();
         }
     });
-        let ytSeekAccumulated = 0, ytSeekHideTimer = null, ytSeekActiveDir = 0;
+
+    let ytSeekAccumulated = 0, ytSeekHideTimer = null, ytSeekActiveDir = 0;
 
     function seekRelativeSeconds(deltaSec) {
         if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) return;
@@ -3392,7 +3446,8 @@
         if (nextTapTimer) { clearTimeout(nextTapTimer); nextTapTimer = null; seekRelativeSeconds(10); }
         else nextTapTimer = setTimeout(() => { nextTapTimer = null; nextTrack(); }, 280);
     }
-        let cachedShareTrackId = null;
+
+    let cachedShareTrackId = null;
     let cachedShareFileObj = null;
 
     async function precacheCurrentShareFile(idx) {
@@ -3549,7 +3604,8 @@
     }
 
     function deleteCurrentTrack() { deleteTrackByIndex(currentIndex); }
-        function applyCoverOutlineToPill(dataUrl, boxEl) {
+
+    function applyCoverOutlineToPill(dataUrl, boxEl) {
         if (!dataUrl) {
             boxEl.style.setProperty('--pill-outline', '#ffffff');
             boxEl.style.setProperty('--pill-glow', 'rgba(255, 255, 255, 0.28)');
@@ -3720,7 +3776,8 @@
             container.appendChild(row);
         });
     }
-        let currentVisibleTrackIds = [];
+
+    let currentVisibleTrackIds = [];
 
     function enterMultiSelectWithTrack(trackId) {
         isMultiSelectMode = true; selectedTrackIds.add(trackId);
@@ -3881,7 +3938,8 @@
         document.getElementById('customSleepMinutes').value = '';
         highlightSleepPreset(null); updateSleepModalUI(); closeSleepModal();
     }
-        let librarySearchQuery = "";
+
+    let librarySearchQuery = "";
 
     function openLibrarySearch() {
         const headerBar = document.getElementById('libHeaderBar');
@@ -4009,7 +4067,8 @@
             renderSongList(folderItems, container);
         }
     }
-        function switchLibTab(tabName) {
+
+    function switchLibTab(tabName) {
         currentLibTab = tabName; activeCustomFolderId = null; isMultiSelectMode = false; selectedTrackIds.clear();
         updateBulkActionBarUI();
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4218,7 +4277,8 @@
             if (tracks[currentIndex]) saveLastPlaybackState(tracks[currentIndex].id, audioPlayer.currentTime);
         }
     });
-        function updateMediaSession() {
+
+    function updateMediaSession() {
         if ('mediaSession' in navigator && tracks[currentIndex]) {
             const current = tracks[currentIndex];
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -4398,7 +4458,8 @@
             });
         }, 110);
     }
-        function openPlayerMoreMenu(event) {
+
+    function openPlayerMoreMenu(event) {
         if (event) event.stopPropagation();
         const box = document.getElementById('playerMorePillBox');
         const backdrop = document.getElementById('playerMoreBackdrop');
@@ -4761,7 +4822,8 @@
             }
         });
     })();
-        function formatFileSizeReadable(bytes) {
+
+    function formatFileSizeReadable(bytes) {
         if (!bytes || bytes <= 0) return "Unknown";
         if (bytes < 1024) return `${bytes} B`;
         if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -5050,7 +5112,8 @@
             openSaveDestModal();
         }
     }
-        async function confirmFinalSaveDestinations() {
+
+    async function confirmFinalSaveDestinations() {
         if (!pendingCutAudioData && !pendingDirectTagEditData) return;
         const { storage, library } = saveDestChoices;
         if (!storage && !library) {
