@@ -1849,6 +1849,53 @@
             transform: translate3d(0, 0, 0);
             opacity: 1;
         }
+           .status-toast.show {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+        }
+
+        /* --- এখানে কার পরে বসাবে: .status-toast.show ব্লকের ঠিক পরে --- */
+        .storage-meter-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .storage-bar-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .storage-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            border-radius: 999px;
+            box-shadow: 0 0 10px rgba(var(--glow-rgb), 0.7);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+        }
+
+        .storage-bar-fill.full {
+            background: #f43f5e;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+        }
+
+        .storage-stats-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -2198,7 +2245,35 @@
         <div class="song-info-list" id="songInfoContent"></div>
     </div>
 </div>
+<div class="drawer-overlay" id="songInfoDrawer" onclick="if(event.target.id==='songInfoDrawer') closeSongInfoModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>Song Details</h3>
+            <button class="icon-btn" onclick="closeSongInfoModal()">✕</button>
+        </div>
+        <div class="song-info-list" id="songInfoContent"></div>
+    </div>
+</div>
 
+<!-- --- এখানে বসাবে: songInfoDrawer শেষ হওয়ার ঠিক পরে --- -->
+<div class="drawer-overlay" id="storageLimitDrawer" onclick="if(event.target.id==='storageLimitDrawer') closeStorageLimitModal()">
+    <div class="playlist-drawer">
+        <div class="drawer-header">
+            <h3>Music Library Storage</h3>
+            <button class="icon-btn" onclick="closeStorageLimitModal()">✕</button>
+        </div>
+
+        <div class="storage-meter-card">
+            <div class="storage-bar-track">
+                <div class="storage-bar-fill" id="storageBarFill"></div>
+            </div>
+            <div class="storage-stats-row">
+                <span id="storageUsedText">0.0 MB used</span>
+                <span id="storageLimitText">Limit: 1 GB</span>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="drawer-overlay" id="askTagChangeDrawer" onclick="if(event.target.id==='askTagChangeDrawer') closeAskTagModal()">
     <div class="playlist-drawer">
         <div class="drawer-header">
