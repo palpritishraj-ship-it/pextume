@@ -4791,7 +4791,7 @@
         return Math.max(0, Number((e - s).toFixed(2)));
     }
 
-    function evaluateSaveAvailability() {
+        function evaluateSaveAvailability() {
         const downloadedKeys = getDownloadedStorageKeys();
 
         if (pendingDirectTagEditData) {
@@ -4822,18 +4822,23 @@
             const clipSize = Number(clip.wavBuffer ? clip.wavBuffer.byteLength : 0);
             const sSec = Number(clip.startSec || 0).toFixed(2);
             const eSec = Number(clip.endSec || 0).toFixed(2);
-            const clipDur = getClipDurationSeconds(clip).toFixed(2);
+            const clipDur = getClipDurationSeconds(clip);
+            const baseClipName = (clip.name || "").replace(/\s*\(Edited\)\s*$/i, "").trim().toLowerCase();
 
             const existingCutSong = tracks.find(t => {
                 const tSize = Number(t.fileSize || 0);
-                const tDur = Number(t.duration || 0).toFixed(2);
-                if (clipSize > 0 && tSize === clipSize) return true;
-                if (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize) return true;
-                return false;
+                const tDur = Number(t.duration || 0);
+                const tName = (t.name || "").replace(/\s*\(Edited\)\s*$/i, "").trim().toLowerCase();
+
+                const sameSize = clipSize > 0 && tSize === clipSize;
+                const sameDur = clipDur > 0 && tDur > 0 && Math.abs(tDur - clipDur) <= 0.5;
+                const sameName = baseClipName && tName === baseClipName;
+
+                return sameSize || (sameDur && sameName);
             }) || null;
 
-            const alreadyInLibrary = Boolean(existingCutSong) && !clip.tagEdited;
-            const storageKey = `cut_${sSec}_${eSec}_${clipDur}_${clipSize}`;
+            const alreadyInLibrary = Boolean(existingCutSong);
+            const storageKey = `cut_${sSec}_${eSec}_${clipDur.toFixed(2)}_${clipSize}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
             return {
@@ -4846,7 +4851,6 @@
 
         return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '', existingCutSong: null };
     }
-
     function openSaveDestModal() {
         const status = evaluateSaveAvailability();
 
