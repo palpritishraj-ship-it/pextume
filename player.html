@@ -929,6 +929,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            cursor: pointer;
         }
 
         .lib-header h2 { font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
@@ -1851,7 +1852,7 @@
     </style>
 </head>
 <body>
-    <div class="mobile-shell">
+        <div class="mobile-shell">
     <div class="app-screen" id="fullPlayerScreen">
         <div class="top-header">
             <button class="icon-btn" onclick="openLibrary('all')" title="Music Library">
@@ -2078,7 +2079,7 @@
     <div class="library-page" id="libraryPage">
         <div class="lib-header" id="libHeaderBar">
             <div class="lib-brand">
-                <div class="music-logo-badge">
+                <div class="music-logo-badge" onclick="showLibraryStorageLimitInfo()" title="Music Library Storage Limit">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
                 </div>
                 <h2>Music <span class="lib-word-library">Library</span></h2>
@@ -2152,8 +2153,8 @@
             </div>
         </div>
     </div>
-</div>
-<div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
+    </div>
+    <div class="drawer-overlay" id="quickDrawer" onclick="closeQuickOutside(event)">
     <div class="playlist-drawer">
         <div class="drawer-header">
             <h3 id="quickDrawerTitle">Playing Queue (0)</h3>
@@ -2719,7 +2720,23 @@
         clearTimeout(window.tipTimer);
         window.tipTimer = setTimeout(() => modeTooltip.classList.remove('show'), 1200);
     }
-        const request = indexedDB.open("VinylMusicPlayerDB_V3", 1);
+        const MUSIC_LIBRARY_MAX_MB = 500;
+    const MUSIC_LIBRARY_MAX_BYTES = MUSIC_LIBRARY_MAX_MB * 1024 * 1024;
+
+    function getLibraryUsedBytes() {
+        return tracks.reduce((sum, t) => sum + Number(t.fileSize || 0), 0);
+    }
+
+    function canAddBytesToLibrary(incomingBytes) {
+        return (getLibraryUsedBytes() + Number(incomingBytes || 0)) <= MUSIC_LIBRARY_MAX_BYTES;
+    }
+
+    function showLibraryStorageLimitInfo() {
+        const usedMB = (getLibraryUsedBytes() / (1024 * 1024)).toFixed(1);
+        showStatusNotification(`Limit: ${MUSIC_LIBRARY_MAX_MB} MB (${usedMB} MB used)`);
+    }
+
+    const request = indexedDB.open("VinylMusicPlayerDB_V3", 1);
     request.onupgradeneeded = (e) => {
         db = e.target.result;
         if (!db.objectStoreNames.contains("songs")) db.createObjectStore("songs", { keyPath: "id", autoIncrement: true });
@@ -2816,7 +2833,6 @@
         } catch (e) {}
         return result;
     }
-
         function showStatusNotification(message, isWarning = false, suffixText = "") {
         let clipWrap = document.getElementById('seekToastClipWrap');
         if (!clipWrap) {
@@ -2865,7 +2881,6 @@
         const files = Array.from(e.target.files);
         if (files.length === 0 || !db) return;
 
-        /* Show immediate feedback as soon as file picker closes */
         const firstCleanName = files[0].name.replace(/\.[^/.]+$/, "");
         if (files.length === 1) {
             showStatusNotification(`Adding: ${firstCleanName}`);
@@ -2876,6 +2891,7 @@
         const wasEmpty = tracks.length === 0;
         const addedNames = [];
         let duplicateCount = 0;
+        let limitFullCount = 0;
 
         for (const file of files) {
             const arrayBuffer = await file.arrayBuffer();
@@ -2885,6 +2901,11 @@
                 (t.fileSize === arrayBuffer.byteLength || t.artist.trim().toLowerCase() === meta.artist.trim().toLowerCase())
             );
             if (isDuplicate) { duplicateCount++; continue; }
+
+            if (!canAddBytesToLibrary(arrayBuffer.byteLength)) {
+                limitFullCount++;
+                continue;
+            }
 
             const mimeType = file.type || (file.name.toLowerCase().endsWith('.wav') ? 'audio/wav' : 'audio/mpeg');
             const safeUrl = createSafeAudioUrl(arrayBuffer, mimeType);
@@ -2910,7 +2931,9 @@
         renderLibraryContent();
         if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
 
-        if (addedNames.length === 0 && duplicateCount > 0) {
+        if (addedNames.length === 0 && limitFullCount > 0) {
+            showStatusNotification("Music Library storage full", true);
+        } else if (addedNames.length === 0 && duplicateCount > 0) {
             showStatusNotification("This song already added", true);
         } else if (addedNames.length === 1) {
             showStatusNotification(`Added: ${addedNames[0]}`);
@@ -3066,7 +3089,34 @@
         isPlaying ? pauseTrack() : playTrack();
     }
 
-    let ytSeekAccumulated = 0, ytSeekHideTimer = null, ytSeekActiveDir = 0;
+    function nextTrack() {
+        if (tracks.length === 0) return;
+        let nextIdx;
+        if (playMode === 2) {
+            nextIdx = Math.floor(Math.random() * tracks.length);
+            if (tracks.length > 1 && nextIdx === currentIndex) nextIdx = (currentIndex + 1) % tracks.length;
+        } else {
+            nextIdx = (currentIndex + 1) % tracks.length;
+        }
+        loadTrack(nextIdx, 0, true);
+    }
+
+    function prevTrack() {
+        if (tracks.length === 0) return;
+        const prevIdx = (currentIndex - 1 + tracks.length) % tracks.length;
+        loadTrack(prevIdx, 0, true);
+    }
+
+    audioPlayer.addEventListener('ended', () => {
+        if (playMode === 1) {
+            resetAllThemeAnimations();
+            audioPlayer.currentTime = 0;
+            setTimeout(() => playTrack(), 450);
+        } else {
+            nextTrack();
+        }
+    });
+        let ytSeekAccumulated = 0, ytSeekHideTimer = null, ytSeekActiveDir = 0;
 
     function seekRelativeSeconds(deltaSec) {
         if (tracks.length === 0 || isNaN(audioPlayer.duration) || audioPlayer.duration <= 0) return;
@@ -3193,34 +3243,6 @@
         if (nextTapTimer) { clearTimeout(nextTapTimer); nextTapTimer = null; seekRelativeSeconds(10); }
         else nextTapTimer = setTimeout(() => { nextTapTimer = null; nextTrack(); }, 280);
     }
-
-    function nextTrack() {
-        if (tracks.length === 0) return;
-        let nextIdx;
-        if (playMode === 2) {
-            nextIdx = Math.floor(Math.random() * tracks.length);
-            if (tracks.length > 1 && nextIdx === currentIndex) nextIdx = (currentIndex + 1) % tracks.length;
-        } else {
-            nextIdx = (currentIndex + 1) % tracks.length;
-        }
-        loadTrack(nextIdx, 0, true);
-    }
-
-    function prevTrack() {
-        if (tracks.length === 0) return;
-        const prevIdx = (currentIndex - 1 + tracks.length) % tracks.length;
-        loadTrack(prevIdx, 0, true);
-    }
-
-    audioPlayer.addEventListener('ended', () => {
-        if (playMode === 1) {
-            resetAllThemeAnimations();
-            audioPlayer.currentTime = 0;
-            setTimeout(() => playTrack(), 450);
-        } else {
-            nextTrack();
-        }
-    });
         let cachedShareTrackId = null;
     let cachedShareFileObj = null;
 
@@ -3378,8 +3400,7 @@
     }
 
     function deleteCurrentTrack() { deleteTrackByIndex(currentIndex); }
-
-    function applyCoverOutlineToPill(dataUrl, boxEl) {
+        function applyCoverOutlineToPill(dataUrl, boxEl) {
         if (!dataUrl) {
             boxEl.style.setProperty('--pill-outline', '#ffffff');
             boxEl.style.setProperty('--pill-glow', 'rgba(255, 255, 255, 0.28)');
@@ -3504,7 +3525,8 @@
         }
         customFolders.push(newFolder); saveCustomFolders(); closeChooseFolderDrawer(); renderLibraryContent();
     }
-        const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+
+    const noteThumbSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:#cbd5e1;"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
     const heartFilledSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f43f5e"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
     const micVectorSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
     const trashMiniSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
@@ -3549,8 +3571,7 @@
             container.appendChild(row);
         });
     }
-
-    let currentVisibleTrackIds = [];
+        let currentVisibleTrackIds = [];
 
     function enterMultiSelectWithTrack(trackId) {
         isMultiSelectMode = true; selectedTrackIds.add(trackId);
@@ -3839,8 +3860,7 @@
             renderSongList(folderItems, container);
         }
     }
-
-    function switchLibTab(tabName) {
+        function switchLibTab(tabName) {
         currentLibTab = tabName; activeCustomFolderId = null; isMultiSelectMode = false; selectedTrackIds.clear();
         updateBulkActionBarUI();
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -4217,7 +4237,8 @@
         stage.addEventListener('pointerleave', endHold2x);
         stage.addEventListener('contextmenu', (e) => e.preventDefault());
     })();
-        function updateVisualizerAnimation(active) {
+
+    function updateVisualizerAnimation(active) {
         clearInterval(visInterval);
         const bars = document.querySelectorAll('.v-bar');
         if (!active) { bars.forEach(b => b.style.height = '8px'); return; }
@@ -4228,8 +4249,7 @@
             });
         }, 110);
     }
-
-    function openPlayerMoreMenu(event) {
+        function openPlayerMoreMenu(event) {
         if (event) event.stopPropagation();
         const box = document.getElementById('playerMorePillBox');
         const backdrop = document.getElementById('playerMoreBackdrop');
@@ -4432,7 +4452,8 @@
         }
         cutterSmoothRafId = requestAnimationFrame(tickPlayhead);
     }
-        function nudgeCutterTime(which, deltaSec) {
+
+    function nudgeCutterTime(which, deltaSec) {
         if (!wfDecodedBuffer) return;
         const dur = wfDecodedBuffer.duration;
         const stepRatio = deltaSec / Math.max(dur, 1);
@@ -4575,8 +4596,7 @@
             }
         });
     })();
-
-    function formatFileSizeReadable(bytes) {
+        function formatFileSizeReadable(bytes) {
         if (!bytes || bytes <= 0) return "Unknown";
         if (bytes < 1024) return `${bytes} B`;
         if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -4631,7 +4651,8 @@
     function closeSongInfoModal() {
         document.getElementById('songInfoDrawer').classList.remove('open');
     }
-         let pendingCutAudioData = null;
+
+    let pendingCutAudioData = null;
     let pendingDirectTagEditData = null;
     let isEditingCutClipTag = false;
     let saveDestChoices = { storage: false, library: false };
@@ -4674,11 +4695,10 @@
     function evaluateSaveAvailability() {
         const downloadedKeys = getDownloadedStorageKeys();
 
-        /* Direct Tag Edit updates existing song in Library & allows Mobile Storage download */
         if (pendingDirectTagEditData) {
             const edit = pendingDirectTagEditData;
             const song = tracks[edit.trackIndex];
-            if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
+            if (!song) return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '', existingCutSong: null };
 
             const songSize = Number(song.fileSize || 0);
             const songDur = Number(
@@ -4693,11 +4713,11 @@
             return {
                 alreadyInStorage: false,
                 alreadyInLibrary: false,
-                storageKey
+                storageKey,
+                existingCutSong: null
             };
         }
 
-        /* Cut Audio duplicate check by size, duration & cut range */
         if (pendingCutAudioData) {
             const clip = pendingCutAudioData;
             const clipSize = Number(clip.wavBuffer ? clip.wavBuffer.byteLength : 0);
@@ -4705,19 +4725,27 @@
             const eSec = Number(clip.endSec || 0).toFixed(2);
             const clipDur = getClipDurationSeconds(clip).toFixed(2);
 
-            const alreadyInLibrary = tracks.some(t => {
+            const existingCutSong = tracks.find(t => {
                 const tSize = Number(t.fileSize || 0);
                 const tDur = Number(t.duration || 0).toFixed(2);
-                return (clipSize > 0 && tSize === clipSize) || (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize);
-            });
+                if (clipSize > 0 && tSize === clipSize) return true;
+                if (Number(clipDur) > 0 && tDur === clipDur && tSize === clipSize) return true;
+                return false;
+            }) || null;
 
+            const alreadyInLibrary = Boolean(existingCutSong) && !clip.tagEdited;
             const storageKey = `cut_${sSec}_${eSec}_${clipDur}_${clipSize}`;
             const alreadyInStorage = downloadedKeys.has(storageKey);
 
-            return { alreadyInStorage, alreadyInLibrary, storageKey };
+            return {
+                alreadyInStorage,
+                alreadyInLibrary,
+                storageKey,
+                existingCutSong
+            };
         }
 
-        return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '' };
+        return { alreadyInStorage: false, alreadyInLibrary: false, storageKey: '', existingCutSong: null };
     }
 
     function openSaveDestModal() {
@@ -4816,7 +4844,8 @@
                 cover: target.cover || null,
                 startSec: sSec,
                 endSec: eSec,
-                cutDuration: Number((eSec - sSec).toFixed(2))
+                cutDuration: Number((eSec - sSec).toFixed(2)),
+                tagEdited: false
             };
 
             closeCutterModal();
@@ -4835,6 +4864,7 @@
         if (!pendingCutAudioData) return;
 
         if (wantsChange) {
+            pendingCutAudioData.tagEdited = true;
             isEditingCutClipTag = true;
             editingTagTrackIndex = -1;
             tempTagCoverDataUrl = pendingCutAudioData.cover;
@@ -4846,6 +4876,7 @@
             updateTagCoverPreviewUI(tempTagCoverDataUrl);
             requestAnimationFrame(() => document.getElementById('tagEditorDrawer').classList.add('open'));
         } else {
+            pendingCutAudioData.tagEdited = false;
             openSaveDestModal();
         }
     }
@@ -4937,6 +4968,8 @@
 
         const clip = pendingCutAudioData;
         pendingCutAudioData = null;
+        if (!clip) return;
+
         const safeName = `${clip.name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Cut_Song'}.wav`;
         const clipDur = getClipDurationSeconds(clip);
 
@@ -4952,23 +4985,51 @@
         }
 
         if (library && saveDestAvailability.library && db) {
-            await new Promise((res) => {
-                const tx = db.transaction("songs", "readwrite");
-                tx.objectStore("songs").add({
-                    name: clip.name,
-                    artist: clip.artist,
-                    album: clip.album,
-                    year: clip.year,
-                    genre: clip.genre,
-                    cover: clip.cover,
-                    duration: clipDur,
-                    fav: false,
-                    fileSize: clip.wavBuffer.byteLength,
-                    audioData: clip.wavBuffer,
-                    mimeType: 'audio/wav'
-                }).onsuccess = (ev) => {
-                    tracks.push({
-                        id: ev.target.result,
+            const existingCut = status && status.existingCutSong;
+
+            if (!existingCut && !canAddBytesToLibrary(clip.wavBuffer.byteLength)) {
+                showStatusNotification("Music Library storage full", true);
+            } else if (existingCut) {
+                existingCut.name = clip.name;
+                existingCut.artist = clip.artist;
+                existingCut.album = clip.album;
+                existingCut.year = clip.year;
+                existingCut.genre = clip.genre;
+                existingCut.cover = clip.cover;
+                existingCut.duration = clipDur;
+
+                const store = db.transaction("songs", "readwrite").objectStore("songs");
+                store.get(existingCut.id).onsuccess = (e) => {
+                    const record = e.target.result;
+                    if (record) {
+                        record.name = existingCut.name;
+                        record.artist = existingCut.artist;
+                        record.album = existingCut.album;
+                        record.year = existingCut.year;
+                        record.genre = existingCut.genre;
+                        record.cover = existingCut.cover;
+                        record.duration = existingCut.duration;
+                        store.put(record);
+                    }
+                };
+
+                const existingIdx = tracks.findIndex(t => t.id === existingCut.id);
+                if (existingIdx !== -1 && existingIdx === currentIndex) {
+                    setSongTitle(existingCut.name);
+                    artistNameEl.innerText = existingCut.artist;
+                    miniArtistName.innerText = existingCut.artist;
+                    updateAllThemeCovers(existingCut.cover);
+                    applyCoverThemeColor(existingCut.cover);
+                    updateMediaSession();
+                }
+
+                renderLibraryContent();
+                if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+                savedTargets.push("Music Library");
+            } else {
+                await new Promise((res) => {
+                    const tx = db.transaction("songs", "readwrite");
+                    tx.objectStore("songs").add({
                         name: clip.name,
                         artist: clip.artist,
                         album: clip.album,
@@ -4978,18 +5039,36 @@
                         duration: clipDur,
                         fav: false,
                         fileSize: clip.wavBuffer.byteLength,
-                        mimeType: 'audio/wav',
-                        url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
-                    });
-                    res();
-                };
-            });
-            renderLibraryContent();
-            savedTargets.push("Music Library");
+                        audioData: clip.wavBuffer,
+                        mimeType: 'audio/wav'
+                    }).onsuccess = (ev) => {
+                        tracks.push({
+                            id: ev.target.result,
+                            name: clip.name,
+                            artist: clip.artist,
+                            album: clip.album,
+                            year: clip.year,
+                            genre: clip.genre,
+                            cover: clip.cover,
+                            duration: clipDur,
+                            fav: false,
+                            fileSize: clip.wavBuffer.byteLength,
+                            mimeType: 'audio/wav',
+                            url: createSafeAudioUrl(clip.wavBuffer, 'audio/wav')
+                        });
+                        res();
+                    };
+                });
+                renderLibraryContent();
+                if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
+                savedTargets.push("Music Library");
+            }
         }
 
         if (savedTargets.length > 0) {
             showStatusNotification(`Saved to ${savedTargets.join(" & ")}`);
+        } else if (storage && saveDestAvailability.storage) {
+            // already handled above
         } else {
             showStatusNotification("This song already added", true);
         }
@@ -5104,4 +5183,4 @@
 </script>
 
 </body>
-</html> 
+</html>
