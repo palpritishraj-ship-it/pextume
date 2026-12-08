@@ -130,6 +130,31 @@
             margin-bottom: 4px;
         }
 
+        .artist-upload-spinner-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: height 0.2s ease, opacity 0.2s ease, margin-top 0.2s ease;
+        }
+
+        .artist-upload-spinner-wrap.active {
+            height: 22px;
+            margin-top: 4px;
+            opacity: 1;
+        }
+
+        .artist-round-spinner {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2.3px solid rgba(255, 255, 255, 0.22);
+            border-top-color: var(--accent-color);
+            animation: toastSpinRing 0.75s linear infinite;
+        }
+
         .hold-speed-badge {
             position: absolute;
             top: calc(108px + env(safe-area-inset-top));
@@ -1891,6 +1916,11 @@
             transform: translate3d(0, 0, 0);
             opacity: 1;
         }
+
+        @keyframes toastSpinRing {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -1906,6 +1936,9 @@
                     <div class="song-title" id="songTitle">No Song Selected</div>
                 </div>
                 <div class="artist-name" id="artistName">Tap + to add songs</div>
+                <div class="artist-upload-spinner-wrap" id="artistUploadSpinnerWrap">
+                    <span class="artist-round-spinner"></span>
+                </div>
             </div>
 
             <button class="icon-btn" onclick="triggerAddSongsPicker(this)" title="Add Songs">
@@ -2929,7 +2962,12 @@
         } catch (e) {}
         return result;
     }
-        function showStatusNotification(message, isWarning = false, suffixText = "") {
+        function setArtistUploadSpinner(active) {
+        const wrap = document.getElementById('artistUploadSpinnerWrap');
+        if (wrap) wrap.classList.toggle('active', Boolean(active));
+    }
+
+    function showStatusNotification(message, isWarning = false, suffixText = "") {
         let clipWrap = document.getElementById('seekToastClipWrap');
         if (!clipWrap) {
             clipWrap = document.createElement('div');
@@ -2968,8 +3006,8 @@
         toast.style.borderColor = isWarning ? '#fbbf24' : 'var(--accent-color)';
         toast.innerHTML = `${isWarning ? warnSvg : okSvg} <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${message}</span>${suffixHtml}`;
 
-        requestAnimationFrame(() => toast.classList.add('show'));
         clearTimeout(window.statusToastTimer);
+        requestAnimationFrame(() => toast.classList.add('show'));
         window.statusToastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
@@ -2983,12 +3021,7 @@
             return;
         }
 
-        const firstCleanName = files[0].name.replace(/\.[^/.]+$/, "");
-        if (files.length === 1) {
-            showStatusNotification(`Adding: ${firstCleanName}`);
-        } else {
-            showStatusNotification(`Adding: ${firstCleanName}`, false, `+ ${files.length - 1} Song`);
-        }
+        setArtistUploadSpinner(true);
 
         const wasEmpty = tracks.length === 0;
         const addedNames = [];
@@ -3034,6 +3067,8 @@
             renderLibraryContent();
             if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
 
+            setArtistUploadSpinner(false);
+
             if (addedNames.length === 0 && limitFullCount > 0) {
                 showStatusNotification("Music Library storage full", true);
             } else if (addedNames.length === 0 && duplicateCount > 0) {
@@ -3041,9 +3076,10 @@
             } else if (addedNames.length === 1) {
                 showStatusNotification(`Added: ${addedNames[0]}`);
             } else if (addedNames.length > 1) {
-                showStatusNotification(`Added: ${addedNames[0]}`, false, `+ ${addedNames.length - 1} Song`);
+                showStatusNotification(`Added: ${addedNames[0]}`, false, `+ ${addedNames.length - 1}`);
             }
         } finally {
+            setArtistUploadSpinner(false);
             fileInput.value = '';
         }
     });
