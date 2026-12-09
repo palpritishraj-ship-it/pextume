@@ -131,31 +131,6 @@
             margin-bottom: 4px;
         }
 
-        .artist-upload-spinner-wrap {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 22px;
-            margin-top: 2px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.16s ease;
-        }
-
-        .artist-upload-spinner-wrap.active {
-            opacity: 1;
-        }
-
-        .artist-round-spinner {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: 2.3px solid rgba(255, 255, 255, 0.22);
-            border-top-color: var(--accent-color);
-            animation: toastSpinRing 0.75s linear infinite;
-            will-change: transform;
-        }
-
         .hold-speed-badge {
             position: absolute;
             top: calc(108px + env(safe-area-inset-top));
@@ -1128,23 +1103,6 @@
 
         .lib-tabs::-webkit-scrollbar { display: none; }
 
-        .lib-upload-spinner-wrap {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 0;
-            overflow: hidden;
-            opacity: 0;
-            background: #12142b;
-            transition: height 0.18s ease, opacity 0.18s ease;
-        }
-
-        .lib-upload-spinner-wrap.active {
-            height: 28px;
-            opacity: 1;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
         .tab-btn {
             background: rgba(255, 255, 255, 0.06);
             border: none;
@@ -1960,9 +1918,6 @@
                     <div class="song-title" id="songTitle">No Song Selected</div>
                 </div>
                 <div class="artist-name" id="artistName">Tap + to add songs</div>
-                <div class="artist-upload-spinner-wrap" id="artistUploadSpinnerWrap">
-                    <span class="artist-round-spinner"></span>
-                </div>
             </div>
 
             <button class="icon-btn" onclick="triggerAddSongsPicker(this)" title="Add Songs">
@@ -2218,10 +2173,6 @@
             <button class="tab-btn" id="tab-folders" onclick="switchLibTab('folders')">Folders</button>
         </div>
 
-        <div class="lib-upload-spinner-wrap" id="libUploadSpinnerWrap">
-            <span class="artist-round-spinner"></span>
-        </div>
-
         <div class="lib-content" id="libContent"></div>
 
         <div class="mini-player-bar" id="miniPlayerBar" onclick="closeLibrary()">
@@ -2262,8 +2213,10 @@
     <div class="playlist-drawer">
         <div class="drawer-header">
             <h3 id="quickDrawerTitle">Playing Queue (0)</h3>
-            <div style="display:flex; gap:10px; align-items:center;">
-                <button class="add-songs-pill" onclick="triggerAddSongsPicker(this)">+ Add Songs</button>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="icon-btn" onclick="scrollToCurrentQueueSong()" title="Go to Current Song" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.08); color:var(--accent-color);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
+                </button>
                 <button class="icon-btn" onclick="closeQuickPlaylist()">✕</button>
             </div>
         </div>
@@ -2994,13 +2947,7 @@
         return result;
     }
 
-    function setArtistUploadSpinner(active) {
-        const isOn = Boolean(active);
-        const playerWrap = document.getElementById('artistUploadSpinnerWrap');
-        const libWrap = document.getElementById('libUploadSpinnerWrap');
-        if (playerWrap) playerWrap.classList.toggle('active', isOn);
-        if (libWrap) libWrap.classList.toggle('active', isOn);
-    }
+    function setArtistUploadSpinner() {}
 
     function isSameSongOrTaggedDuplicate(existingTrack, meta, incomingByteLength) {
         const sameSize = incomingByteLength > 0 && Number(existingTrack.fileSize || 0) === incomingByteLength;
@@ -3076,8 +3023,6 @@
             return;
         }
 
-        setArtistUploadSpinner(true);
-
         const wasEmpty = tracks.length === 0;
         const addedNames = [];
         let duplicateCount = 0;
@@ -3119,8 +3064,6 @@
             renderLibraryContent();
             if (document.getElementById('quickDrawer').classList.contains('open')) renderQuickPlaylist();
 
-            setArtistUploadSpinner(false);
-
             if (addedNames.length === 0 && limitFullCount > 0) {
                 showStatusNotification("Music Library storage full", true);
             } else if (addedNames.length === 0 && duplicateCount > 0) {
@@ -3131,7 +3074,6 @@
                 showStatusNotification(`Added: ${addedNames[0]}`, false, `+ ${addedNames.length - 1}`);
             }
         } finally {
-            setArtistUploadSpinner(false);
             fileInput.value = '';
         }
     });
@@ -3775,6 +3717,15 @@
             `;
             container.appendChild(row);
         });
+    }
+
+    function scrollToCurrentQueueSong() {
+        const container = document.getElementById('quickListContainer');
+        if (!container || tracks.length === 0) return;
+        const activeRow = container.querySelector('.track-row.active');
+        if (activeRow) {
+            activeRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
     }
 
     let currentVisibleTrackIds = [];
