@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-player-offline-v102';
+const CACHE_NAME = 'party-player-offline-v102.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
