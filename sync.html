@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncTube - Precision Watch Together</title>
+    <!-- PeerJS লাইব্রেরি (সরাসরি দুটো ফোন কানেক্ট করার জন্য) -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #121212; color: #fff; padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
+        h2 { text-align: center; color: #ff4757; font-size: 1.4rem; }
+        
+        .card { background: #1e1e1e; padding: 15px; border-radius: 12px; border: 1px solid #333; }
+        .row { display: flex; gap: 8px; margin-top: 8px; }
+        input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #444; background: #2c2c2c; color: #fff; font-size: 14px; outline: none; }
+        button { padding: 10px 16px; border: none; border-radius: 8px; background: #ff4757; color: #fff; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        button:active { transform: scale(0.96); }
+        button.secondary { background: #2f3542; }
+        button.green { background: #2ed573; color: #000; }
+
+        #player-container { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
+        .status { font-size: 13px; color: #a4b0be; text-align: center; margin-top: 5px; }
+        .room-id-box { font-size: 1.2rem; font-weight: bold; color: #2ed573; letter-spacing: 2px; text-align: center; padding: 8px; background: #2c2c2c; border-radius: 8px; margin-top: 8px; }
+        .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; background: #333; margin-left: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SyncTube <span id="role-badge" class="badge">Disconnected</span></h2>
+
+    <!-- কানেকশন সেকশন -->
+    <div class="card" id="setup-card">
+        <div style="text-align: center; margin-bottom: 10px;">
+            <button onclick="createRoom()" class="green" style="width: 100%;">হোস্ট হিসেবে রুম তৈরি করুন (Host)</button>
+            <div id="host-info" style="display: none; margin-top: 10px;">
+                <p style="font-size: 13px; color: #ccc;">এই কোডটি দ্বিতীয় মোবাইলে দিন:</p>
+                <div class="room-id-box" id="room-code">....</div>
+            </div>
+        </div>
+        <hr style="border: 0; border-top: 1px solid #333; margin: 12px 0;">
+        <p style="font-size: 13px; color: #ccc;">অথবা অন্য মোবাইলের রুমে জয়েন করুন:</p>
+        <div class="row">
+            <input type="text" id="join-input" placeholder="৪ ডিজিটের রুম কোড লিখুন">
+            <button onclick="joinRoom()">Join</button>
+        </div>
+        <div class="status" id="conn-status">হটস্পট দিয়ে কানেক্ট করলে সবচেয়ে ভালো টাইমিং পাবেন।</div>
+    </div>
+
+    <!-- ভিডিও প্লেয়ার -->
+    <div id="player-container">
+        <div id="player"></div>
+    </div>
+
+    <!-- ইউটিউব লিংক ইনপুট -->
+    <div class="card">
+        <p style="font-size: 13px; color: #ccc;">YouTube ভিডিও লিংক পেস্ট করুন:</p>
+        <div class="row">
+            <input type="text" id="yt-url" placeholder="https://youtu.be/...">
+            <button onclick="loadVideo()">Load</button>
+        </div>
+        <div class="controls" style="margin-top: 12px;">
+            <button onclick="syncPlay()" class="green">▶ Sync Play</button>
+            <button onclick="syncPause()" class="secondary">⏸ Pause</button>
+            <button onclick="forceResync()" class="secondary">🔄 Force Sync</button>
+        </div>
+        <div class="status" id="ping-status">Latency (Ping): -- ms</div>
+    </div>
+</div>
+
+<script>
+    let player;
+    let peer;
+    let conn;
+    let isHost = false;
+    let currentPing = 0; // মিলিসেকেন্ডে নেটওয়ার্ক দেরি
+    let syncInterval;
+
+    // 1. YouTube IFrame API লোড করা
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+        player = new YT.Player('player', {
+            height: '100%',
+            width: '100%',
+            videoId: 'dQw4w9WgXcQ', // ডিফল্ট ভিডিও
+            playerVars: { 'playsinline': 1, 'controls': 1, 'rel': 0 },
+            events: {
+                'onReady': () => console.log("Player Ready")
+            }
+        });
+    }
+
+    // ইউটিউব লিংক থেকে Video ID বের করা
+    function extractVideoID(url) {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    // 2. Host হিসেবে রুম তৈরি
+    function createRoom() {
+        const code = Math.floor(1000 + Math.random() * 9000).toString();
+        peer = new Peer('sync-' + code);
+        isHost = true;
+
+        peer.on('open', () => {
+            document.getElementById('host-info').style.display = 'block';
+            document.getElementById('room-code').innerText = code;
+            document.getElementById('role-badge').innerText = 'HOST';
+            document.getElementById('conn-status').innerText = 'দ্বিতীয় মোবাইলের কানেক্ট হওয়ার অপেক্ষায়...';
+        });
+
+        peer.on('connection', (connection) => {
+            conn = connection;
+            setupConnection();
+        });
+
+        peer.on('error', (err) => {
+            document.getElementById('conn-status').innerText = 'Error: ' + err.type;
+        });
+    }
+
+    // 3. Guest হিসেবে জয়েন করা
+    function joinRoom() {
+        const code = document.getElementById('join-input').value.trim();
+        if (!code) return alert("রুম কোড দিন!");
+        
+        peer = new Peer();
+        isHost = false;
+
+        peer.on('open', () => {
+            conn = peer.connect('sync-' + code, { reliable: true });
+            setupConnection();
+        });
+
+        peer.on('error', (err) => {
+            document.getElementById('conn-status').innerText = 'Error: ' + err.type;
+        });
+    }
+
+    // 4. কানেকশন সেটআপ ও ডেটা রিসিভ
+    function setupConnection() {
+        conn.on('open', () => {
+            document.getElementById('conn-status').innerText = '✅ কানেক্ট হয়েছে!';
+            document.getElementById('conn-status').style.color = '#2ed573';
+            document.getElementById('role-badge').innerText = isHost ? 'HOST (Connected)' : 'GUEST (Connected)';
+            
+            // প্রতি ৩ সেকেন্ড পর পর পিং (Latency) চেক করা এবং ড্রিফ্ট কারেকশন
+            startPingAndSync();
+        });
+
+        conn.on('data', (data) => {
+            if (!player || !player.playVideo) return;
+
+            switch (data.type) {
+                case 'LOAD':
+                    player.cueVideoById(data.videoId);
+                    break;
+                case 'PLAY':
+                    // নেটওয়ার্ক ল্যাটেন্সির জন্য সামান্য সময় অ্যাডজাস্ট করে প্লে
+                    const targetTime = data.time + (currentPing / 2000);
+                    player.seekTo(targetTime, true);
+                    player.playVideo();
+                    break;
+                case 'PAUSE':
+                    player.pauseVideo();
+                    player.seekTo(data.time, true);
+                    break;
+                case 'PING':
+                    conn.send({ type: 'PONG', sentAt: data.sentAt });
+                    break;
+                case 'PONG':
+                    currentPing = Date.now() - data.sentAt;
+                    document.getElementById('ping-status').innerText = `Latency (Ping): ${currentPing} ms`;
+                    break;
+                case 'SYNC_CHECK':
+                    // স্মার্ট ড্রিফ্ট কারেকশন (পিছিয়ে গেলে স্পিড সামান্য বাড়াবে/কমাবে)
+                    if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+                        const myTime = player.getCurrentTime();
+                        const hostTime = data.time + (currentPing / 2000);
+                        const diff = hostTime - myTime;
+
+                        if (Math.abs(diff) > 0.6) {
+                            // অনেক বেশি গ্যাপ হলে সরাসরি টেনে মিলাবে
+                            player.seekTo(hostTime, true);
+                            player.setPlaybackRate(1);
+                        } else if (diff > 0.08) {
+                            // সামান্য পিছিয়ে থাকলে স্পিড 1.05x করবে
+                            player.setPlaybackRate(1.05);
+                        } else if (diff < -0.08) {
+                            // সামান্য এগিয়ে থাকলে স্পিড 0.95x করবে
+                            player.setPlaybackRate(0.95);
+                        } else {
+                            // একদম ঠিক থাকলে নরমাল স্পিড
+                            player.setPlaybackRate(1);
+                        }
+                    }
+                    break;
+            }
+        });
+    }
+
+    // পিং মাপা ও ব্যাকগ্রাউন্ড সিঙ্ক চেক
+    function startPingAndSync() {
+        if (syncInterval) clearInterval(syncInterval);
+        syncInterval = setInterval(() => {
+            if (conn && conn.open) {
+                conn.send({ type: 'PING', sentAt: Date.now() });
+                // হোস্ট প্রতি ৩ সেকেন্ডে নিজের টাইম গেস্টকে পাঠাবে
+                if (isHost && player && player.getPlayerState() === YT.PlayerState.PLAYING) {
+                    conn.send({ type: 'SYNC_CHECK', time: player.getCurrentTime() });
+                }
+            }
+        }, 3000);
+    }
+
+    // বাটন ফাংশনগুলো
+    function loadVideo() {
+        const url = document.getElementById('yt-url').value;
+        const vidId = extractVideoID(url);
+        if (!vidId) return alert("সঠিক YouTube লিংক দিন!");
+        player.cueVideoById(vidId);
+        if (conn && conn.open) conn.send({ type: 'LOAD', videoId: vidId });
+    }
+
+    function syncPlay() {
+        const t = player.getCurrentTime();
+        player.playVideo();
+        if (conn && conn.open) conn.send({ type: 'PLAY', time: t });
+    }
+
+    function syncPause() {
+        const t = player.getCurrentTime();
+        player.pauseVideo();
+        if (conn && conn.open) conn.send({ type: 'PAUSE', time: t });
+    }
+
+    function forceResync() {
+        const t = player.getCurrentTime();
+        if (conn && conn.open) conn.send({ type: 'PLAY', time: t });
+    }
+</script>
+
+</body>
+</html>
